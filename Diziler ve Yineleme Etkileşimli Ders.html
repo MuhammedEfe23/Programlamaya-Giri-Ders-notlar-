@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diziler ve Yineleme Etkileşimli Ders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Düzen: yapışkan bölüm çubuğu + tek sütun ders akışı (Hafta 11 sayfasıyla aynı sistem).
+   Renk bir kodlamadır: --call fonksiyon çağrısı ve o an çalışan yer, --val değer ve dönen sonuç. */
+:root{
+  --bg:#f1f4f8; --surface:#ffffff; --ink:#15202e; --muted:#55637a; --line:#d3dae4;
+  --call:#0a6a8c; --val:#b24a08; --ok:#1c7a4a; --bad:#b3261e; --code:#f6f8fb;
+  --display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101722; --surface:#182130; --ink:#e7ecf3; --muted:#9ba8bb; --line:#2d394c;
+    --call:#5fc4e6; --val:#f3a560; --ok:#62c990; --bad:#f28b82; --code:#0c121b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101722; --surface:#182130; --ink:#e7ecf3; --muted:#9ba8bb; --line:#2d394c;
+  --call:#5fc4e6; --val:#f3a560; --ok:#62c990; --bad:#f28b82; --code:#0c121b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+code,pre,.mono{font-family:var(--mono)}
+code{font-size:.92em;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:.05em .35em}
+.call{color:var(--call)} .val{color:var(--val)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--call);outline-offset:2px}
+
+nav{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.navin{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+.chips a{white-space:nowrap;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+.chips a:hover{border-color:var(--call);color:var(--call)}
+.chips a b{font-family:var(--mono);font-weight:500;color:var(--muted);margin-right:5px}
+#fs{white-space:nowrap;font-size:14px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+
+main{max-width:1080px;margin:0 auto;padding:0 16px 64px;display:flex;flex-direction:column;gap:56px}
+header.top{padding:40px 0 0;display:flex;flex-direction:column;gap:12px}
+.course{font-family:var(--mono);font-size:14px;color:var(--muted);letter-spacing:.02em}
+h1{font-size:clamp(32px,5.6vw,54px);font-weight:700}
+h1 span{color:var(--call)}
+.lead{max-width:65ch;font-size:19px;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+section{display:flex;flex-direction:column;gap:18px}
+.sh{display:flex;gap:14px;align-items:baseline;border-top:2px solid var(--ink);padding-top:14px}
+.sh .no{font-family:var(--mono);font-size:15px;color:var(--muted)}
+h2{font-size:clamp(24px,3.6vw,34px);font-weight:700}
+h3{font-size:19px;font-weight:600}
+p{margin:0;max-width:68ch}
+ul.facts{margin:0;padding-left:20px;max-width:68ch;display:flex;flex-direction:column;gap:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.note{border-left:4px solid var(--val);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0;max-width:72ch;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+.two>*{min-width:0}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.task{font-weight:600}
+
+pre.code{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 0;font-size:15px;line-height:1.7;overflow-x:auto}
+pre.code span{display:block;padding:0 16px 0 12px;border-left:4px solid transparent;white-space:pre}
+pre.code span.cur{background:color-mix(in srgb,var(--call) 16%,transparent);border-left-color:var(--call);font-weight:600}
+pre.code em{font-style:normal;color:var(--muted);margin-right:14px;user-select:none}
+.lines{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px 0;overflow-x:auto;display:flex;flex-direction:column}
+.lines button{border:0;border-left:4px solid transparent;background:none;text-align:left;font-family:var(--mono);font-size:15px;line-height:1.75;white-space:pre;padding:0 16px 0 12px}
+.lines button:hover{background:color-mix(in srgb,var(--call) 8%,transparent)}
+.lines button[aria-pressed=true]{background:color-mix(in srgb,var(--call) 16%,transparent);border-left-color:var(--call);font-weight:600}
+.formula{font-family:var(--mono);font-size:clamp(16px,2.6vw,21px);background:var(--code);border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:nowrap}
+.formula b{color:var(--val)}
+
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{padding:9px 16px;border-radius:7px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:16px}
+.btn:hover:not(:disabled){border-color:var(--call)}
+.btn.primary{background:var(--call);border-color:var(--call);color:var(--surface);font-weight:600}
+.btn.mono{font-family:var(--mono);font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.count{font-family:var(--mono);font-size:14px;color:var(--muted);margin-left:auto}
+input[type=number]{font:inherit;font-family:var(--mono);padding:8px 8px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:72px}
+.stmt{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:15px}
+.explain{background:var(--code);border-radius:8px;padding:12px 16px;min-height:3.2em;max-width:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .btn[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.out{font-family:var(--mono);font-size:15px;background:#0c121b;color:#e7ecf3;border-radius:8px;padding:10px 14px;white-space:pre-wrap;min-height:2.6em}
+.pm{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:600}
+
+/* dizi */
+.arr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ac{border:2px solid var(--line);border-radius:6px;background:var(--surface);text-align:center;padding:10px 2px 6px;font-family:var(--mono);min-width:0}
+.ac b{display:block;font-size:24px;color:var(--val)}
+.ac small{font-size:12px;color:var(--muted)}
+.ac.cur{border-color:var(--call);border-width:3px;padding:9px 1px 5px;background:color-mix(in srgb,var(--call) 12%,var(--surface))}
+.ac.seen{background:var(--code)}
+.vars{display:flex;flex-wrap:wrap;gap:8px;min-height:36px}
+.chip{font-family:var(--mono);font-size:15px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--code)}
+.chip b{color:var(--val)}
+
+/* çağrı yığını */
+.stack{display:flex;flex-direction:column;gap:6px}
+.fr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border:2px dashed var(--line);border-radius:7px;padding:7px 12px;font-family:var(--mono);font-size:15px;background:var(--surface)}
+.fr .fc{color:var(--call);font-weight:600}
+.fr .fv{color:var(--val);font-weight:600}
+.fr .tag{margin-left:auto;font-family:var(--body);font-size:13px;color:var(--muted)}
+.fr.act{border:3px solid var(--call);padding:6px 11px;background:color-mix(in srgb,var(--call) 10%,var(--surface))}
+.fr.done{border-style:solid;background:var(--code)}
+
+/* fibonacci ağacı */
+.treewrap{overflow-x:auto}
+.treewrap svg{display:block;margin:0 auto}
+svg .ed{stroke:var(--muted);stroke-width:1.5}
+svg .nd{cursor:pointer}
+svg .nd circle{fill:var(--surface);stroke:var(--call);stroke-width:2}
+svg .nd.leaf circle{stroke-dasharray:4 3}
+svg .nd.hot circle{fill:color-mix(in srgb,var(--val) 22%,var(--surface));stroke:var(--val);stroke-width:3.5}
+svg .nd text{font:600 11px var(--mono);fill:var(--call);text-anchor:middle;pointer-events:none}
+svg .nd text.nv{fill:var(--val)}
+
+table.ro{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+table.ro th,table.ro td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.ro th{font-weight:500;color:var(--muted);font-family:var(--body);font-size:14px}
+.tw{overflow-x:auto}
+
+/* animasyonlu ek örnekler */
+.swap{position:relative;height:60px;margin:18px 0}
+.sc{position:absolute;top:0;width:calc(100% / 6 - 6px);height:60px;border:2px solid var(--line);border-radius:6px;background:var(--surface);display:flex;align-items:center;justify-content:center;font:600 24px var(--mono);color:var(--val);transition:left .75s ease,transform .75s ease,border-color .3s}
+.sc.hi{border-color:var(--call);border-width:3px}
+.sc.up{transform:translateY(-16px)} .sc.down{transform:translateY(16px)}
+.idx{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font:500 12px var(--mono);color:var(--muted)}
+.bs{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.bc{border:2px solid var(--line);border-radius:6px;background:var(--surface);text-align:center;padding:8px 0 4px;font-family:var(--mono);min-width:0;transition:opacity .5s,background .3s,border-color .3s}
+.bc b{display:block;font-size:17px;color:var(--val)}
+.bc small{font-size:11px;color:var(--muted)}
+.bc.dim{opacity:.25}
+.bc.mid{border-color:var(--call);border-width:3px;padding:7px 0 3px}
+.bc.found{background:color-mix(in srgb,var(--val) 24%,var(--surface));border-color:var(--val)}
+.track{position:relative;height:36px}
+.bar{position:absolute;top:4px;height:8px;border-radius:4px;background:var(--call);transition:left .6s ease,width .6s ease}
+.midm{position:absolute;top:15px;transform:translateX(-50%);font:600 12px var(--mono);color:var(--call);white-space:nowrap;transition:left .6s ease,opacity .3s}
+.bits{display:flex;flex-wrap:wrap;gap:6px}
+.bit{width:62px;text-align:center;font-family:var(--mono)}
+.bit b{display:flex;height:50px;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:6px;font-size:26px;color:var(--val);background:var(--surface)}
+.bit.on b{border:3px solid var(--val);background:color-mix(in srgb,var(--val) 14%,var(--surface))}
+.bit small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+@keyframes slidein{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.fr.in{animation:slidein .45s ease}
+.bit b.pop{animation:pop .5s ease}
+.ex{display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion: reduce){.sc,.bc,.bar,.midm{transition:none}.fr.in,.bit b.pop{animation:none}}
+
+.q{display:flex;flex-direction:column;gap:12px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:10px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--call)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);border-width:2px;font-weight:600}
+.opt.wrong{border-color:var(--bad);border-width:2px}
+.opt .mk{font-family:var(--mono);margin-right:8px}
+.opt.right .mk{color:var(--ok)} .opt.wrong .mk{color:var(--bad)}
+.why{font-size:16px;border-left:4px solid var(--call);padding:4px 0 4px 12px}
+.score{font-family:var(--mono);font-weight:600;font-size:18px}
+footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:4px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav aria-label="Bölümler">
+  <div class="navin">
+    <div class="chips">
+      <a href="#dizi"><b>1</b>Dizi parametresi</a>
+      <a href="#yineleme"><b>2</b>Yineleme nedir</a>
+      <a href="#faktoriyel"><b>3</b>Faktöriyel</a>
+      <a href="#ornekler"><b>4</b>Topla ve kuvvet</a>
+      <a href="#fibonacci"><b>5</b>Fibonacci</a>
+      <a href="#ebob"><b>6</b>EBOB ve EKOK</a>
+      <a href="#ek"><b>7</b>Ek örnekler</a>
+      <a href="#sinav"><b>8</b>Mini sınav</a>
+    </div>
+    <button id="fs" type="button">Tam ekran</button>
+  </div>
+</nav>
+
+<main>
+<header class="top">
+  <div class="course">BİL101 · Algoritma ve Programlama I · Hafta 10</div>
+  <h1>Dizileri fonksiyona geçirme ve <span>yinelemeli fonksiyonlar</span></h1>
+  <p class="lead">Önce bir diziyi fonksiyona parametre olarak gönderiyoruz, sonra kendi kendini çağıran fonksiyonların adım adım nasıl çalıştığını izliyoruz. Her bölümde değerleri değiştirip sonucu görebilirsiniz.</p>
+  <div class="legend">
+    <span><i style="background:var(--call)"></i>Bu renk <strong class="call">fonksiyon çağrısını</strong> ve o an çalışan yeri gösterir</span>
+    <span><i style="background:var(--val)"></i>Bu renk <strong class="val">değerleri</strong> ve dönen sonuçları gösterir</span>
+  </div>
+</header>
+
+<section id="dizi">
+  <div class="sh"><span class="no">1</span><h2>Diziyi fonksiyona parametre olarak geçirmek</h2></div>
+  <p>Fonksiyon bildiriminde dizi parametresi <code>int dizi[]</code> biçiminde yazılır. Çağrıda yalnızca dizinin adı verilir. Fonksiyon dizinin kaç elemanlı olduğunu kendisi bilemediği için eleman sayısı ayrı bir parametre olarak gönderilir.</p>
+  <div class="card">
+    <div class="task">Dizinin elemanlarını değiştirin, bir fonksiyon seçin ve İleri ile döngüyü izleyin.</div>
+    <div class="ctl" id="arrIn"></div>
+    <div class="seg" id="arrFn" role="group" aria-label="Fonksiyon">
+      <button class="btn mono" type="button" data-f="goster" aria-pressed="true">goster</button>
+      <button class="btn mono" type="button" data-f="dizitopla" aria-pressed="false">dizitopla</button>
+      <button class="btn mono" type="button" data-f="minbul" aria-pressed="false">minbul</button>
+      <button class="btn mono" type="button" data-f="maxbul" aria-pressed="false">maxbul</button>
+    </div>
+    <div id="arrSt" class="col"></div>
+  </div>
+  <p class="note">Bu sayfadaki bütün kodlar tam programdır: kopyalayıp derlediğinizde çalışır. Kutulardaki değerler koddaki dizi tanımına yansır. Sunumdaki programlarda dizi boyutu ve elemanlar <code>scanf</code> ile kullanıcıdan okunur: <code>scanf("%d",&amp;N); int d[N];</code> ardından bir döngüyle <code>scanf("%d",&amp;d[i]);</code>.</p>
+</section>
+
+<section id="yineleme">
+  <div class="sh"><span class="no">2</span><h2>Yineleme (recursion) nedir?</h2></div>
+  <ul class="facts">
+    <li>Döngü komutlarıyla yazılan fonksiyonlara <strong>iteratif</strong> (tekrarlı), kendi kendini çağıran fonksiyonlara <strong>rekürsif</strong> (özyinelemeli) fonksiyon denir.</li>
+    <li>İteratif bir fonksiyon rekürsif, rekürsif bir fonksiyon iteratif olarak yazılabilir. Bazı problemlerde rekürsif yazım daha sade olur.</li>
+    <li>Yinelemeli fonksiyon kendini doğrudan ya da başka bir fonksiyon üzerinden çağırır.</li>
+    <li>Fonksiyon problemin en basit halini, yani <strong>temel durumu</strong> doğrudan çözer. Diğer hallerde kendini daha küçük bir problemle çağırır; buna <strong>yineleme adımı</strong> denir.</li>
+    <li>Her çağrı hesapladığı değeri <code>return</code> ile kendisini çağırana döndürür. Çağrılar, en son değer dönene kadar sürer.</li>
+  </ul>
+  <div class="two">
+    <div class="col">
+      <h3>İteratif faktöriyel</h3>
+      <div class="formula">n! = n*(n-1)*(n-2)*…*1</div>
+      <pre class="code" id="iterCode"></pre>
+    </div>
+    <div class="col">
+      <h3>Rekürsif faktöriyel</h3>
+      <div class="formula">n! = n*(n-1)!</div>
+      <div class="lines" id="pickLines" role="group" aria-label="fakt fonksiyonunun satırları"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="task">Rekürsif kodda bir satıra tıklayın: o satırın görevi burada açıklanır.</div>
+    <p class="explain" id="pickMsg" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="faktoriyel">
+  <div class="sh"><span class="no">3</span><h2>Faktöriyel: çağrılar nasıl açılır ve kapanır?</h2></div>
+  <p>Her çağrı bir sonrakini bekler. Temel duruma ulaşılınca değerler en içteki çağrıdan dışarıya doğru geri döner.</p>
+  <div class="card">
+    <div class="ctl">
+      <span class="task">n değeri:</span>
+      <div class="pm"><button class="btn mono" type="button" data-fk="-1" aria-label="n azalt">−</button><span id="fkN"></span><button class="btn mono" type="button" data-fk="1" aria-label="n artır">+</button></div>
+    </div>
+    <div id="fkSt" class="col"></div>
+  </div>
+</section>
+
+<section id="ornekler">
+  <div class="sh"><span class="no">4</span><h2>Aynı kalıp, başka problemler</h2></div>
+  <p>Toplama ve kuvvet alma da aynı düzenle çalışır: bir temel durum ve problemi küçülten bir yineleme adımı.</p>
+  <div class="card">
+    <div class="ctl">
+      <div class="seg" id="exFn" role="group" aria-label="Fonksiyon">
+        <button class="btn mono" type="button" data-f="topla" aria-pressed="true">topla(n)</button>
+        <button class="btn mono" type="button" data-f="kuvvet" aria-pressed="false">kuvvet(a, b)</button>
+      </div>
+      <div class="ctl" id="exIn" style="margin-left:auto"></div>
+    </div>
+    <div id="exSt" class="col"></div>
+  </div>
+</section>
+
+<section id="fibonacci">
+  <div class="sh"><span class="no">5</span><h2>Fibonacci: bir çağrı iki çağrı doğurur</h2></div>
+  <p>Fibonacci'de iki temel durum vardır (<code>n == 0</code> ve <code>n == 1</code>) ve yineleme adımı fonksiyonu iki kez çağırır. Çağrılar bu yüzden tek bir zincir değil, bir ağaç oluşturur.</p>
+  <div class="two">
+    <pre class="code" id="fibCode"></pre>
+    <div class="col">
+      <div class="ctl"><span class="task">Terim sayısı:</span>
+        <div class="pm"><button class="btn mono" type="button" data-fs="-1" aria-label="Terim sayısını azalt">−</button><span id="fsN"></span><button class="btn mono" type="button" data-fs="1" aria-label="Terim sayısını artır">+</button></div>
+      </div>
+      <div class="out" id="fibOut"></div>
+      <p style="font-size:16px">main içindeki döngü <code>fibonacci(0)</code>'dan başlayarak her terimi ayrı ayrı hesaplatır ve yazdırır.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctl">
+      <span class="task">Çağrı ağacı: fibonacci(</span>
+      <div class="pm"><button class="btn mono" type="button" data-ft="-1" aria-label="n azalt">−</button><span id="ftN"></span><button class="btn mono" type="button" data-ft="1" aria-label="n artır">+</button></div>
+      <span class="task">)</span>
+    </div>
+    <div class="treewrap" id="tree"></div>
+    <p class="explain" id="treeMsg" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="ebob">
+  <div class="sh"><span class="no">6</span><h2>EBOB ve EKOK: sıralı mı, özyinelemeli mi?</h2></div>
+  <p>Aynı problem iki biçimde yazılabilir. İki sayı girin, iki yöntemin izlediği yolu karşılaştırın.</p>
+  <div class="card">
+    <div class="ctl">
+      <label class="stmt" for="e1">1. sayı <input type="number" id="e1" value="24" min="1" max="999"></label>
+      <label class="stmt" for="e2">2. sayı <input type="number" id="e2" value="32" min="1" max="999"></label>
+    </div>
+    <div class="out" id="ebobOut" aria-live="polite"></div>
+    <div class="two">
+      <div class="col">
+        <h3>Sıralı fonksiyon</h3>
+        <pre class="code" id="ebIter"></pre>
+        <div class="tw"><table class="ro" id="ebTab"></table></div>
+        <p class="explain" id="ebIterMsg"></p>
+      </div>
+      <div class="col">
+        <h3>Özyinelemeli fonksiyon</h3>
+        <div class="formula" style="white-space:pre;font-size:16px">ebob(x, y) = x              , y = 0
+ebob(x, y) = ebob(y, x%y)   , y &gt; 0</div>
+        <pre class="code" id="ebRec"></pre>
+        <div class="stack" id="ebChain"></div>
+        <p class="explain" id="ebRecMsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ek">
+  <div class="sh"><span class="no">7</span><h2>Ek örnekler: animasyonla izleyin</h2></div>
+  <p>Bu üç örnek sunumda yoktur; aynı iki konuyu pekiştirmek için eklendi. Oynat düğmesi adımları kendiliğinden ilerletir, İleri ve Geri ile tek tek de gidebilirsiniz.</p>
+
+  <div class="ex">
+    <h3>Örnek 1 · Diziyi ters çevirmek: fonksiyon dizinin kendisini değiştirir</h3>
+    <p>Fonksiyona dizinin kopyası değil kendisi gider. Bu yüzden fonksiyonun içinde yapılan yer değiştirmeler main'deki diziyi de değiştirir.</p>
+    <div class="card" id="exRev"></div>
+  </div>
+
+  <div class="ex">
+    <h3>Örnek 2 · İkili arama: dizi ve yineleme birlikte</h3>
+    <p>Sıralı bir dizide aranan sayı ortadaki elemanla karşılaştırılır. Her çağrıda aralığın yarısı elenir ve fonksiyon kendini kalan yarı için çağırır. İki temel durum vardır: sayı bulundu ya da aralık boşaldı.</p>
+    <div class="card">
+      <div class="ctl"><span class="task">Aranan sayı (x):</span>
+        <div class="seg" id="bsX" role="group" aria-label="Aranan sayı">
+          <button class="btn mono" type="button" data-x="23" aria-pressed="true">23</button>
+          <button class="btn mono" type="button" data-x="5" aria-pressed="false">5</button>
+          <button class="btn mono" type="button" data-x="56" aria-pressed="false">56</button>
+          <button class="btn mono" type="button" data-x="40" aria-pressed="false">40 (dizide yok)</button>
+        </div>
+      </div>
+      <div id="exBs" class="col"></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h3>Örnek 3 · Onluk sayıyı ikilik tabana çevirmek: iş dönüşte yapılır</h3>
+    <p>Önceki rekürsif örneklerde her çağrı bir değer döndürüyordu. Burada fonksiyon <code>void</code>: hiçbir şey döndürmez, ekrana yazar. Her çağrı önce kendini <code>n / 2</code> ile çağırır, kendi basamağını (<code>n % 2</code>) ancak içteki çağrı bittikten sonra yazar. Basamaklar bu sayede doğru sırayla çıkar.</p>
+    <div class="card">
+      <div class="ctl"><span class="task">Sayı:</span>
+        <div class="seg" id="bnN" role="group" aria-label="Çevrilecek sayı">
+          <button class="btn mono" type="button" data-v="6" aria-pressed="false">6</button>
+          <button class="btn mono" type="button" data-v="13" aria-pressed="true">13</button>
+          <button class="btn mono" type="button" data-v="25" aria-pressed="false">25</button>
+          <button class="btn mono" type="button" data-v="37" aria-pressed="false">37</button>
+        </div>
+      </div>
+      <div id="exBn" class="col"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sinav">
+  <div class="sh"><span class="no">8</span><h2>Mini sınav</h2></div>
+  <div class="ctl"><span class="score" id="score"></span><button class="btn" type="button" id="quizReset">Yeniden başlat</button></div>
+  <div class="two" id="quiz"></div>
+</section>
+
+<footer>
+  <span>Ders sunumu: Prof. Dr. Özgen Korkmaz, Bilgisayar Mühendisliği Bölümü, Mühendislik ve Doğa Bilimleri Fakültesi.</span>
+  <span>Kaynaklar: Harvey M. Deitel, Paul J. Deitel, C ve C++, Sistem Yayıncılık. Atakan Abuşoğlu, Algoritma Tasarlama ve C ile Temel Bilgisayar Programlama, Ekin Basın Yayın Dağıtım, 2019.</span>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function codeHtml(lines,cur){
+  return lines.map(function(l,i){
+    var n=(i+1<10?" ":"")+(i+1);
+    return '<span'+(i===cur?' class="cur"':'')+'><em>'+n+'</em>'+esc(l)+'</span>';
+  }).join("");
+}
+function clampInt(v,lo,hi,def){v=parseInt(v,10);if(isNaN(v))v=def;return Math.max(lo,Math.min(hi,v))}
+
+/* ---------- adım adım bileşeni ---------- */
+function stepper(el,cfg){
+  el.innerHTML='<div class="two"><pre class="code"></pre><div class="col stage"></div></div>'+
+    '<p class="explain" aria-live="polite"></p>'+
+    '<div class="ctl"><button class="btn" type="button" data-a="reset">Baştan</button><button class="btn" type="button" data-a="prev">Geri</button>'+
+    '<button class="btn primary" type="button" data-a="next">İleri</button><button class="btn" type="button" data-a="end">Sona git</button><span class="count"></span></div>';
+  var i=cfg.start||0,pre=$("pre",el),stage=$(".stage",el),ex=$(".explain",el),cnt=$(".count",el),N=cfg.steps.length;
+  function draw(){
+    var s=cfg.steps[i];
+    pre.innerHTML=codeHtml(cfg.code,s.line);
+    stage.innerHTML=cfg.draw(s);
+    ex.innerHTML=s.text;
+    cnt.textContent="Adım "+(i+1)+" / "+N;
+    $('[data-a=prev]',el).disabled=i===0;
+    $('[data-a=next]',el).disabled=$('[data-a=end]',el).disabled=i===N-1;
+  }
+  el.onclick=function(e){
+    var b=e.target.closest("[data-a]");if(!b)return;
+    var a=b.dataset.a;
+    if(a==="next"&&i<N-1)i++;else if(a==="prev"&&i>0)i--;else if(a==="reset")i=0;else if(a==="end")i=N-1;
+    draw();
+  };
+  draw();
+}
+
+/* ---------- 1. dizi laboratuvarı ---------- */
+(function(){
+  var d=[3,2,-1,0,4],fn="goster",inBox=$("#arrIn");
+  inBox.innerHTML=d.map(function(v,i){return '<label class="stmt" for="ar'+i+'">d['+i+'] <input type="number" id="ar'+i+'" value="'+v+'" min="-99" max="99"></label>'}).join("");
+  function build(){
+    var steps=[],code,n=d.length,i,acc,out,DL="    int d[]={"+d.join(",")+"};";
+    function st(line,i,vars,out,text){steps.push({line:line,i:i,vars:vars,out:out,text:text})}
+    if(fn==="goster"){
+      code=["#include <stdio.h>","","void goster(int dizi[], int boyut)","{","    for(int i=0;i<boyut;i++)",'        printf("Dizinin %d. elemani: %d\\n",i+1,dizi[i]);',"}","","int main()","{",DL,"    goster(d,5);","    return 0;","}"];
+      st(11,-1,[["boyut",5]],[],"main, <code>d</code> dizisini ve eleman sayısını (5) fonksiyona gönderir. Fonksiyonun içinde dizinin adı <code>dizi</code>, eleman sayısının adı <code>boyut</code> olur.");
+      out=[];
+      for(i=0;i<n;i++){out=out.concat("Dizinin "+(i+1)+". elemani: "+d[i]);st(5,i,[["i",i],["boyut",5]],out,"i = "+i+": <code>dizi["+i+"]</code> değeri <span class='val'>"+d[i]+"</span> ekrana yazıldı.")}
+      st(6,-1,[["i",5],["boyut",5]],out,"i = 5 olunca <code>i&lt;boyut</code> koşulu sağlanmaz ve döngü biter. Fonksiyon <code>void</code> olduğu için değer döndürmez.");
+    }else if(fn==="dizitopla"){
+      code=["#include <stdio.h>","","int dizitopla(int dizi[], int boyut)","{","    int toplam = 0;","    for(int i=0;i<boyut;i++)","        toplam += dizi[i];","    return toplam;","}","","int main()","{",DL,"    int top = dizitopla(d,5);",'    printf("Elemanlarin toplami=%d",top);',"    return 0;","}"];
+      st(13,-1,[["boyut",5]],[],"main, diziyi ve eleman sayısını <code>dizitopla</code> fonksiyonuna gönderir ve dönen değeri <code>top</code> değişkenine atayacak.");
+      acc=0;st(4,-1,[["toplam",0]],[],"Toplama başlamadan önce <code>toplam</code> sıfırlanır.");
+      for(i=0;i<n;i++){var o=acc;acc+=d[i];st(6,i,[["i",i],["toplam",acc]],[],"i = "+i+": toplam = "+o+" + ("+d[i]+") = <span class='val'>"+acc+"</span>.")}
+      st(7,-1,[["toplam",acc]],["Elemanlarin toplami="+acc],"Döngü bitti. <code>return toplam;</code> sonucu <span class='val'>"+acc+"</span> olarak main'e döndürür.");
+    }else{
+      var mn=fn==="minbul",v=mn?"enk":"enb",op=mn?"<":">";
+      code=["#include <stdio.h>","","int "+fn+"(int dizi[], int boyut)","{","    int "+v+"=dizi[0];","    for(int i=1;i<boyut;i++)","        if(dizi[i]"+op+v+")","            "+v+"=dizi[i];","    return "+v+";","}","","int main()","{",DL,'    printf("Dizinin en '+(mn?"kucuk":"buyuk")+' elemani=%d",'+fn+"(d,5));","    return 0;","}"];
+      st(14,-1,[["boyut",5]],[],"main, diziyi ve eleman sayısını <code>"+fn+"</code> fonksiyonuna gönderir.");
+      acc=d[0];st(4,0,[[v,acc]],[],"Başlangıçta ilk eleman en "+(mn?"küçük":"büyük")+" kabul edilir: "+v+" = <span class='val'>"+acc+"</span>. Döngü bu yüzden i = 1'den başlar.");
+      for(i=1;i<n;i++){
+        var hit=mn?d[i]<acc:d[i]>acc;
+        if(hit){var old=acc;acc=d[i];st(7,i,[["i",i],[v,acc]],[],"i = "+i+": "+d[i]+" "+esc(op)+" "+old+" doğru. "+v+" güncellendi: <span class='val'>"+acc+"</span>.")}
+        else st(6,i,[["i",i],[v,acc]],[],"i = "+i+": "+d[i]+" "+esc(op)+" "+acc+" yanlış. "+v+" değişmedi.");
+      }
+      st(8,-1,[[v,acc]],["Dizinin en "+(mn?"kucuk":"buyuk")+" elemani="+acc],"Döngü bitti. Fonksiyon <span class='val'>"+acc+"</span> değerini döndürür.");
+    }
+    stepper($("#arrSt"),{code:code,steps:steps,draw:function(s){
+      return '<div class="arr">'+d.map(function(x,k){return '<div class="ac'+(k===s.i?" cur":s.i>k?" seen":"")+'"><b>'+x+'</b><small>dizi['+k+']</small></div>'}).join("")+'</div>'+
+        '<div class="vars">'+s.vars.map(function(p){return '<span class="chip">'+p[0]+' = <b>'+p[1]+'</b></span>'}).join("")+'</div>'+
+        '<div class="out">'+(s.out.length?esc(s.out.join("\n")):"(henüz çıktı yok)")+'</div>';
+    }});
+    $$("#arrFn .btn").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===fn)});
+  }
+  inBox.addEventListener("change",function(){
+    d=d.map(function(v,i){var el=$("#ar"+i),x=clampInt(el.value,-99,99,v);el.value=x;return x});build();
+  });
+  $("#arrFn").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(b){fn=b.dataset.f;build()}});
+  build();
+})();
+
+/* ---------- 2. satır açıklamaları ---------- */
+$("#iterCode").innerHTML=codeHtml(["#include <stdio.h>","","int main()","{","    int n, fakt=1;",'    printf("Bir sayi girin:");','    scanf("%d",&n);',"    for(int i=n;i>=1;i--)","        fakt*=i;",'    printf("%d ! = %d", n, fakt);',"    return 0;","}"],-1);
+(function(){
+  var L=[
+    ["#include <stdio.h>","<code>printf</code> ve <code>scanf</code> fonksiyonlarını kullanabilmek için gereken başlık dosyası."],
+    ["",""],
+    ["int fakt(int n)","Fonksiyon başlığı: bir tamsayı alır, bir tamsayı döndürür."],
+    ["{","Bu satır yalnızca fonksiyon gövdesinin başladığını belirtir."],
+    ["    if(n<=1)","Temel durum kontrolü: problem artık daha fazla küçültülemeyecek kadar basit mi?"],
+    ["        return 1;","<strong>Temel durum.</strong> Yeni çağrı yapılmaz, doğrudan 1 döner. Yinelemeyi durduran satır budur; olmasaydı çağrılar hiç bitmezdi."],
+    ["    else","Temel durum değilse yineleme adımına geçilir."],
+    ["        return (n*fakt(n-1));","<strong>Yineleme adımı.</strong> Fonksiyon kendini daha küçük bir değerle (n-1) çağırır ve dönen sonucu n ile çarpar. Bu satır <code>n! = n*(n-1)!</code> tanımının kodudur."],
+    ["}","Bu satır yalnızca fonksiyon gövdesinin bittiğini belirtir."],
+    ["",""],
+    ["int main()","Program buradan çalışmaya başlar."],
+    ["{","Bu satır yalnızca main gövdesinin başladığını belirtir."],
+    ["    int sayi;","Kullanıcının gireceği sayıyı tutacak değişken."],
+    ['    printf("Bir sayi girin:");',"Kullanıcıdan sayı ister."],
+    ['    scanf("%d",&sayi);',"Girilen sayıyı okur."],
+    ['    printf("%d ! = %d", sayi, fakt(sayi));',"<strong>İlk çağrı.</strong> <code>fakt(sayi)</code> burada çağrılır; bütün yinelemeli çağrılar bittikten sonra dönen sonuç ekrana yazılır."],
+    ["    return 0;","Programın sorunsuz bittiğini işletim sistemine bildirir."],
+    ["}","Bu satır yalnızca main gövdesinin bittiğini belirtir."]
+  ],sel=5,box=$("#pickLines");
+  function draw(){
+    box.innerHTML=L.map(function(l,i){return l[0]===""?'<span style="display:block;height:26px"></span>':'<button type="button" data-l="'+i+'" aria-pressed="'+(i===sel)+'">'+esc(l[0])+'</button>'}).join("");
+    $("#pickMsg").innerHTML='<code>'+esc(L[sel][0].trim())+'</code> &nbsp;'+L[sel][1];
+  }
+  box.addEventListener("click",function(e){var b=e.target.closest("[data-l]");if(b){sel=+b.dataset.l;draw();$('[data-l="'+sel+'"]',box).focus()}});
+  draw();
+})();
+
+/* ---------- çağrı yığını (3 ve 4) ---------- */
+var DEFS={
+  fakt:{code:["#include <stdio.h>","","int fakt(int n)","{","    if(n<=1)","        return 1;","    else","        return (n*fakt(n-1));","}","","int main()","{","    int sayi;",'    printf("Bir sayi girin:");','    scanf("%d",&sayi);','    printf("%d ! = %d", sayi, fakt(sayi));',"    return 0;","}"],base:5,rec:7,
+    frames:function(a){var F=[],k;for(k=a.n;k>=1;k--)F.push({call:"fakt("+k+")",k:k,wait:k>1?k+" * fakt("+(k-1)+")":null,baseTxt:"return 1"});
+      var v=1;for(k=F.length-1;k>=0;k--){if(F[k].wait){F[k].how=F[k].k+" * "+v;v=F[k].k*v}F[k].val=v}return F},
+    out:function(a,v){return "Bir sayi girin:"+a.n+"\n"+a.n+" ! = "+v},
+    note:function(a,depth,m){var p=[],k;for(k=0;k<depth;k++)p.push(a.n-k);return "Açılım: "+(depth>=m-1?p.concat(1).join("*"):p.concat("fakt("+(a.n-depth)+")").join("*"))}},
+  topla:{code:["#include <stdio.h>","","int topla(int n)","{","    if (n != 0) return n + topla(n-1);","    else return n;","}","","int main()","{","    int sayi, toplam;",'    printf("Pozitif bir sayi girin: ");','    scanf("%d", &sayi);',"    toplam = topla(sayi);",'    printf("Toplam = %d", toplam);',"    return 0;","}"],base:5,rec:4,
+    frames:function(a){var F=[],k;for(k=a.n;k>=0;k--)F.push({call:"topla("+k+")",k:k,wait:k>0?k+" + topla("+(k-1)+")":null,baseTxt:"return n  (n = 0)"});
+      var v=0;for(k=F.length-1;k>=0;k--){if(F[k].wait){F[k].how=F[k].k+" + "+v;v=F[k].k+v}F[k].val=v}return F},
+    out:function(a,v){return "Pozitif bir sayi girin: "+a.n+"\nToplam = "+v}},
+  kuvvet:{code:["#include <stdio.h>","","int kuvvet(int a, int b)","{","    if (b != 0)","        return (a * kuvvet(a, b - 1));","    else","        return 1;","}","","int main()","{","    int taban, us, sonuc;",'    printf("Taban girin: ");','    scanf("%d", &taban);','    printf("Us girin: ");','    scanf("%d", &us);',"    sonuc = kuvvet(taban, us);",'    printf("%d ^ %d = %d", taban, us, sonuc);',"    return 0;","}"],base:7,rec:5,
+    frames:function(a){var F=[],k;for(k=a.b;k>=0;k--)F.push({call:"kuvvet("+a.a+", "+k+")",k:k,wait:k>0?a.a+" * kuvvet("+a.a+", "+(k-1)+")":null,baseTxt:"return 1  (b = 0)"});
+      var v=1;for(k=F.length-1;k>=0;k--){if(F[k].wait){F[k].how=a.a+" * "+v;v=a.a*v}F[k].val=v}return F},
+    out:function(a,v){return "Taban girin: "+a.a+"\nUs girin: "+a.b+"\n"+a.a+" ^ "+a.b+" = "+v}}
+};
+function recStepper(el,def,args){
+  var F=def.frames(args),m=F.length,steps=[],i,j;
+  for(i=0;i<m;i++){
+    if(i<m-1)steps.push({line:def.rec,top:i,act:i,done:m,depth:i,text:"<code>"+F[i].call+"</code> çağrıldı. Temel durum değil; <code>"+F[i].wait+"</code> hesaplanmalı. Bunun için <code>"+F[i+1].call+"</code> çağrılır ve bu çağrı onun sonucunu bekler."});
+    else steps.push({line:def.base,top:i,act:i,done:m-1,depth:i,text:"<code>"+F[i].call+"</code> temel durumdur: yeni çağrı yapmadan <span class='val'>"+F[i].val+"</span> döndürür."+(m>1?" Şimdi bekleyen çağrılar içten dışa doğru tamamlanacak.":" Sonuç doğrudan main'e döner.")});
+  }
+  for(j=m-2;j>=0;j--)steps.push({line:def.rec,top:m-1,act:j,done:j,depth:m-1,text:"<code>"+F[j+1].call+"</code> sonucu <span class='val'>"+F[j+1].val+"</span> olarak döndü. <code>"+F[j].call+"</code> = "+F[j].how+" = <span class='val'>"+F[j].val+"</span>."+(j===0?" Bu değer main'e döner.":"")});
+  stepper(el,{code:def.code,steps:steps,draw:function(s){
+    var h='<div class="stack">';
+    for(var k=0;k<=s.top;k++){
+      var done=k>=s.done,act=k===s.act;
+      h+='<div class="fr'+(act?" act":"")+(done?" done":"")+'" style="margin-left:'+Math.min(k*10,60)+'px"><span class="fc">'+F[k].call+'</span>'+
+        '<span>'+(F[k].wait||F[k].baseTxt)+'</span>'+(done?'<span class="fv">= '+F[k].val+'</span>':'')+
+        '<span class="tag">'+(done?"döndü":act?"çalışıyor":"bekliyor")+'</span></div>';
+    }
+    h+='</div>';
+    if(def.note)h+='<div class="formula">'+esc(def.note(args,s.depth,m))+(s.done===0?" = <b>"+F[0].val+"</b>":"")+'</div>';
+    h+='<div class="out">'+(s.done===0?esc(def.out(args,F[0].val)):"(sonuç bekleniyor)")+'</div>';
+    return h;
+  }});
+}
+(function(){
+  var n=5;
+  function draw(){$("#fkN").textContent="n = "+n;$('[data-fk="-1"]').disabled=n<=1;$('[data-fk="1"]').disabled=n>=7;recStepper($("#fkSt"),DEFS.fakt,{n:n})}
+  $$("[data-fk]").forEach(function(b){b.addEventListener("click",function(){n=Math.max(1,Math.min(7,n+ +b.dataset.fk));draw()})});
+  draw();
+})();
+(function(){
+  var fn="topla",A={n:8,a:3,b:5},box=$("#exIn");
+  function draw(){
+    box.innerHTML=fn==="topla"
+      ?'<label class="stmt" for="exn">n <input type="number" id="exn" min="0" max="8" value="'+A.n+'"></label>'
+      :'<label class="stmt" for="exa">taban <input type="number" id="exa" min="1" max="9" value="'+A.a+'"></label><label class="stmt" for="exb">üs <input type="number" id="exb" min="0" max="6" value="'+A.b+'"></label>';
+    $$("#exFn .btn").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===fn)});
+    recStepper($("#exSt"),DEFS[fn],{n:A.n,a:A.a,b:A.b});
+  }
+  box.addEventListener("change",function(){
+    if(fn==="topla")A.n=clampInt($("#exn").value,0,8,A.n);
+    else{A.a=clampInt($("#exa").value,1,9,A.a);A.b=clampInt($("#exb").value,0,6,A.b)}
+    draw();
+  });
+  $("#exFn").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(b){fn=b.dataset.f;draw()}});
+  draw();
+})();
+
+/* ---------- 5. fibonacci ---------- */
+(function(){
+  $("#fibCode").innerHTML=codeHtml(["#include <stdio.h>","","int fibonacci(int n)","{","    if(n == 0) return 0;","    else if(n == 1) return 1;","    else return (fibonacci(n-1) + fibonacci(n-2));","}","","int main()","{","    int n;",'    printf("Terim sayisini girin:");','    scanf("%d",&n);',"","    for(int i=0;i<n;i++)",'        printf("%d ",fibonacci(i));',"    return 0;","}"],-1);
+  function fib(n){return n<2?n:fib(n-1)+fib(n-2)}
+  var terms=10,tn=5,sel=2;
+  function series(){
+    var s=[];for(var i=0;i<terms;i++)s.push(fib(i));
+    $("#fsN").textContent=terms;$("#fibOut").textContent="Terim sayisini girin:"+terms+"\n"+s.join(" ");
+    $('[data-fs="-1"]').disabled=terms<=1;$('[data-fs="1"]').disabled=terms>=15;
+  }
+  function tree(){
+    var leaf=0,maxD=0,all=[];
+    function build(n,d){var nd={n:n,d:d,ch:[]};if(d>maxD)maxD=d;
+      if(n<2){nd.val=n;nd.x=leaf++}else{nd.ch=[build(n-1,d+1),build(n-2,d+1)];nd.val=nd.ch[0].val+nd.ch[1].val;nd.x=(nd.ch[0].x+nd.ch[1].x)/2}
+      all.push(nd);return nd}
+    var root=build(tn,0),SX=56,SY=66,W=64+(leaf-1)*SX,H=64+maxD*SY;
+    function px(nd){return 32+nd.x*SX} function py(nd){return 32+nd.d*SY}
+    var e="",g="";
+    all.forEach(function(nd){
+      nd.ch.forEach(function(c){e+='<line class="ed" x1="'+px(nd)+'" y1="'+py(nd)+'" x2="'+px(c)+'" y2="'+py(c)+'"/>'});
+      g+='<g class="nd'+(nd.n===sel?" hot":"")+(nd.n<2?" leaf":"")+'" data-n="'+nd.n+'" tabindex="0" role="button" aria-label="fibonacci('+nd.n+') = '+nd.val+'" transform="translate('+px(nd)+','+py(nd)+')">'+
+        '<circle r="22"/><text y="-3">f('+nd.n+')</text><text class="nv" y="12">'+nd.val+'</text></g>';
+    });
+    $("#tree").innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="fibonacci('+tn+') çağrı ağacı">'+e+g+'</svg>';
+    if(sel>tn)sel=Math.min(2,tn);
+    var cnt=all.filter(function(nd){return nd.n===sel}).length;
+    $("#ftN").textContent=tn;
+    $("#treeMsg").innerHTML="<code>fibonacci("+tn+")</code> = <span class='val'>"+root.val+"</span> için toplam <strong>"+all.length+" çağrı</strong> yapılır. "+
+      "İşaretli <code>fibonacci("+sel+")</code> bu ağaçta <strong>"+cnt+" kez</strong> hesaplanıyor. Başka bir düğüme tıklayarak onun tekrarlarını görün. Kesik çizgili düğümler temel durumlardır.";
+    $('[data-ft="-1"]').disabled=tn<=0;$('[data-ft="1"]').disabled=tn>=6;
+  }
+  function pick(e){var g=e.target.closest(".nd");if(g){sel=+g.dataset.n;tree()}}
+  $("#tree").addEventListener("click",pick);
+  $("#tree").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}});
+  $$("[data-fs]").forEach(function(b){b.addEventListener("click",function(){terms=Math.max(1,Math.min(15,terms+ +b.dataset.fs));series()})});
+  $$("[data-ft]").forEach(function(b){b.addEventListener("click",function(){tn=Math.max(0,Math.min(6,tn+ +b.dataset.ft));if(sel>tn)sel=tn;tree()})});
+  series();tree();
+})();
+
+/* ---------- 6. EBOB / EKOK ---------- */
+(function(){
+  var MAIN=["int main()","{","    int sayi1, sayi2;",'    printf("1. sayiyi girin:");','    scanf("%d",&sayi1);','    printf("2. sayiyi girin:");','    scanf("%d",&sayi2);','    printf("EBOB(%d,%d) = %d\\n",sayi1, sayi2, EBOB(sayi1,sayi2));','    printf("EKOK(%d,%d) = %d",sayi1, sayi2, EKOK(sayi1,sayi2));',"    return 0;","}"];
+  $("#ebIter").innerHTML=codeHtml(["#include <stdio.h>","","int EBOB(int s1,int s2)","{","    int enb,ebob=1,n=2;","    if(s1>s2) enb=s1;","    else enb=s2;","","    while(n<=enb)","    {","        while(s1%n==0 && s2%n==0)","        {","            s1/=n;","            s2/=n;","            ebob*=n;","        }","        n++;","    }","    return ebob;","}","","int EKOK(int s1,int s2)","{","    int ekok=s1*s2/EBOB(s1,s2);","    return ekok;","}",""].concat(MAIN),-1);
+  $("#ebRec").innerHTML=codeHtml(["#include <stdio.h>","","int EBOB(int x, int y)","{","    if (y == 0)","        return x;","    return EBOB(y, x%y);","}","","int EKOK(int x, int y)","{","    return x * y / EBOB(x, y);","}",""].concat(MAIN),-1);
+  function draw(){
+    var a=clampInt($("#e1").value,1,999,24),b=clampInt($("#e2").value,1,999,32);
+    $("#e1").value=a;$("#e2").value=b;
+    var s1=a,s2=b,enb=Math.max(a,b),eb=1,n=2,rows="",loops=0;
+    while(n<=enb){loops++;while(s1%n===0&&s2%n===0){s1/=n;s2/=n;eb*=n;rows+="<tr><td>"+n+"</td><td>"+s1+"</td><td>"+s2+"</td><td class='val'>"+eb+"</td></tr>"}n++}
+    $("#ebTab").innerHTML="<tr><th>n (ortak bölen)</th><th>s1</th><th>s2</th><th>ebob</th></tr><tr><td>başlangıç</td><td>"+a+"</td><td>"+b+"</td><td class='val'>1</td></tr>"+rows;
+    $("#ebIterMsg").innerHTML="n, 2'den "+enb+"'"+"e kadar tek tek denenir: dış döngü <strong>"+loops+" kez</strong> döner. Her ortak bölen bulunduğunda iki sayı da bölünür ve ebob o bölenle çarpılır.";
+    var x=a,y=b,h="",calls=0;
+    while(true){calls++;
+      if(y===0){h+='<div class="fr done"><span class="fc">EBOB('+x+', '+y+')</span><span>y = 0, return x</span><span class="fv">= '+x+'</span></div>';break}
+      h+='<div class="fr"><span class="fc">EBOB('+x+', '+y+')</span><span>return EBOB('+y+', '+x+'%'+y+')</span><span class="tag">'+x+' % '+y+' = '+(x%y)+'</span></div>';
+      var t=x%y;x=y;y=t;
+    }
+    $("#ebChain").innerHTML=h;
+    $("#ebRecMsg").innerHTML="<strong>"+calls+" çağrı</strong> yeterli. Her çağrı sonucu değiştirmeden bir üsttekine aktarır; temel durumun döndürdüğü <span class='val'>"+x+"</span> doğrudan cevaptır.";
+    $("#ebobOut").textContent="1. sayiyi girin:"+a+"\n2. sayiyi girin:"+b+"\nEBOB("+a+","+b+") = "+eb+"\nEKOK("+a+","+b+") = "+(a*b/eb);
+  }
+  $("#e1").addEventListener("change",draw);$("#e2").addEventListener("change",draw);
+  draw();
+})();
+
+/* ---------- 7. animasyonlu ek örnekler ---------- */
+var REDUCED=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function player(el,o){
+  if(el._stop)el._stop();
+  el.innerHTML='<div class="two"><pre class="code"></pre><div class="col stage">'+o.stage+'</div></div><p class="explain" aria-live="polite"></p>'+
+    '<div class="ctl"><button class="btn primary" type="button" data-a="play"></button><button class="btn" type="button" data-a="prev">Geri</button>'+
+    '<button class="btn" type="button" data-a="next">İleri</button><button class="btn" type="button" data-a="reset">Baştan</button><span class="count"></span></div>';
+  var i=0,t=null,N=o.steps.length,pre=$("pre",el),stage=$(".stage",el);
+  function stop(){if(t){clearInterval(t);t=null}}
+  el._stop=stop;
+  function draw(anim){
+    var s=o.steps[i];
+    pre.innerHTML=codeHtml(o.code,s.line);
+    o.update(stage,s,anim);
+    $(".explain",el).innerHTML=s.text;
+    $(".count",el).textContent="Adım "+(i+1)+" / "+N;
+    $('[data-a=play]',el).textContent=t?"❚❚ Duraklat":(i===N-1?"↻ Yeniden oynat":"▶ Oynat");
+    $('[data-a=prev]',el).disabled=i===0;$('[data-a=next]',el).disabled=i===N-1;
+  }
+  function tick(){if(i<N-1){i++;if(i===N-1)stop();draw(true)}else{stop();draw(false)}}
+  el.onclick=function(e){
+    var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+    if(a==="play"){
+      if(t){stop();draw(false);return}
+      if(i===N-1){i=0;draw(false)}
+      t=setInterval(tick,o.ms||1500);tick();return;
+    }
+    stop();
+    if(a==="next"&&i<N-1){i++;draw(true)}
+    else if(a==="prev"&&i>0){i--;draw(false)}
+    else if(a==="reset"){i=0;draw(false)}
+    else draw(false);
+  };
+  draw(false);
+}
+function chips(v){return v.map(function(p){return '<span class="chip">'+p[0]+' = <b>'+p[1]+'</b></span>'}).join("")}
+
+/* Örnek 1: ters çevir */
+(function(){
+  var d=[3,2,-1,0,4,7],n=d.length,steps=[],ord=d.map(function(_,k){return k}),i;
+  function cur(){return ord.map(function(c){return d[c]})}
+  function st(line,hi,up,down,vars,out,text){steps.push({line:line,order:ord.slice(),hi:hi,up:up,down:down,vars:vars,out:out,text:text})}
+  st(21,[],-1,-1,[["boyut",n]],"","main, <code>d</code> dizisini <code>terscevir</code> fonksiyonuna gönderir. Fonksiyon <code>void</code>: geriye değer döndürmeyecek.");
+  for(i=0;i<n/2;i++){
+    var j=n-1-i,a=cur()[i],b=cur()[j];
+    st(12,[i,j],-1,-1,[["i",i],["boyut-1-i",j],["t",a]],"","i = "+i+": <code>dizi["+i+"]</code> ile <code>dizi["+j+"]</code> yer değiştirecek. Önce <code>dizi["+i+"]</code> değeri (<span class='val'>"+a+"</span>) kaybolmasın diye <code>t</code>'ye saklanır.");
+    var x=ord[i];ord[i]=ord[j];ord[j]=x;
+    st(14,[i,j],j,i,[["i",i],["boyut-1-i",j],["t",a]],"","<code>dizi["+i+"]</code> = <span class='val'>"+b+"</span>, <code>dizi["+j+"]</code> = <span class='val'>"+a+"</span> oldu.");
+  }
+  st(22,[],-1,-1,[["boyut",n]],cur().join(" ")+" ","Döngü <code>boyut/2</code> = "+(n/2)+" kez döndü ve bitti. Fonksiyon hiçbir şey döndürmedi ama main'deki <code>d</code> dizisi artık ters sırada: fonksiyon dizinin kopyasıyla değil kendisiyle çalıştı.");
+  player($("#exRev"),{ms:1700,
+    code:["#include <stdio.h>","","void goster(int dizi[], int boyut)","{","    for(int i=0;i<boyut;i++)",'        printf("%d ",dizi[i]);',"}","","void terscevir(int dizi[], int boyut)","{","    for(int i=0;i<boyut/2;i++)","    {","        int t = dizi[i];","        dizi[i] = dizi[boyut-1-i];","        dizi[boyut-1-i] = t;","    }","}","","int main()","{","    int d[]={"+d.join(",")+"};","    terscevir(d,"+n+");","    goster(d,"+n+");","    return 0;","}"],
+    steps:steps,
+    stage:'<div class="swap">'+d.map(function(v,k){return '<div class="sc" data-c="'+k+'">'+v+'</div>'}).join("")+'</div>'+
+      '<div class="idx">'+d.map(function(_,k){return '<span>dizi['+k+']</span>'}).join("")+'</div><div class="vars"></div><div class="out"></div>',
+    update:function(stage,s){
+      s.order.forEach(function(c,slot){
+        var el=$('[data-c="'+c+'"]',stage);
+        el.style.left="calc("+slot+" * 100% / "+n+" + 3px)";
+        el.className="sc"+(s.hi.indexOf(slot)>=0?" hi":"")+(s.up===slot?" up":"")+(s.down===slot?" down":"");
+      });
+      $(".vars",stage).innerHTML=chips(s.vars);
+      $(".out",stage).textContent=s.out||"(goster henüz çağrılmadı)";
+    }});
+})();
+
+/* Örnek 2: ikili arama */
+(function(){
+  var d=[2,5,8,12,16,23,38,45,56],n=d.length,x=23;
+  function mkCode(){return ["#include <stdio.h>","","int ara(int dizi[], int sol, int sag, int x)","{","    if(sol > sag) return -1;","    int orta = (sol + sag) / 2;","    if(dizi[orta] == x) return orta;","    if(dizi[orta] < x)","        return ara(dizi, orta+1, sag, x);","    return ara(dizi, sol, orta-1, x);","}","","int main()","{","    int d[]={"+d.join(",")+"};","    int x = "+x+";","    int sonuc = ara(d, 0, "+(n-1)+", x);",'    if(sonuc == -1) printf("%d bulunamadi", x);','    else printf("%d, dizinin %d. indisinde", x, sonuc);',"    return 0;","}"]}
+  function build(){
+    var steps=[],calls=[],sol=0,sag=n-1,res=null;
+    function st(line,mid,found,text){steps.push({line:line,sol:sol,sag:sag,mid:mid,found:found,calls:calls.slice(),res:res,text:text})}
+    while(true){
+      var c="ara(d, "+sol+", "+sag+", "+x+")";calls.push(c);
+      if(sol>sag){res=-1;st(4,null,false,"<code>"+c+"</code> çağrıldı ama <code>sol &gt; sag</code>: aranacak eleman kalmadı. Temel durum, <span class='val'>-1</span> döner. Bu değer bekleyen çağrılardan aynen geçerek main'e ulaşır: "+x+" dizide yok.");break}
+      st(calls.length===1?16:2,null,false,"<code>"+c+"</code> çağrıldı. Aranan aralık <code>dizi["+sol+"]</code> ile <code>dizi["+sag+"]</code> arası: "+(sag-sol+1)+" eleman.");
+      var m=Math.floor((sol+sag)/2);
+      st(5,m,false,"orta = ("+sol+" + "+sag+") / 2 = <strong>"+m+"</strong> (tamsayı bölmesi). <code>dizi["+m+"]</code> = <span class='val'>"+d[m]+"</span>, aranan "+x+".");
+      if(d[m]===x){res=m;st(6,m,true,"<code>dizi["+m+"]</code> == "+x+". Temel durum: indis <span class='val'>"+m+"</span> döner ve bekleyen çağrılardan aynen geçerek main'e ulaşır. "+calls.length+" çağrı yetti.");break}
+      if(d[m]<x){st(8,m,false,d[m]+" &lt; "+x+": aranan sayı sağ yarıda olmalı. Sol yarı ve orta elenir; fonksiyon kendini <code>sol = orta+1 = "+(m+1)+"</code> ile çağırır.");sol=m+1}
+      else{st(9,m,false,d[m]+" &gt; "+x+": aranan sayı sol yarıda olmalı. Sağ yarı ve orta elenir; fonksiyon kendini <code>sag = orta-1 = "+(m-1)+"</code> ile çağırır.");sag=m-1}
+    }
+    player($("#exBs"),{ms:1900,code:mkCode(),steps:steps,
+      stage:'<div class="bs">'+d.map(function(v,k){return '<div class="bc" data-k="'+k+'"><b>'+v+'</b><small>['+k+']</small></div>'}).join("")+'</div>'+
+        '<div class="track"><div class="bar"></div><div class="midm">▲ orta</div></div><div class="vars"></div><div class="stack"></div><div class="out"></div>',
+      update:function(stage,s){
+        $$(".bc",stage).forEach(function(el,k){
+          el.className="bc"+(k<s.sol||k>s.sag?" dim":"")+(k===s.mid?" mid":"")+(s.found&&k===s.mid?" found":"");
+        });
+        var bar=$(".bar",stage),mm=$(".midm",stage),w=Math.max(0,s.sag-s.sol+1);
+        bar.style.left=(Math.min(s.sol,n)/n*100)+"%";bar.style.width=(w/n*100)+"%";
+        mm.style.opacity=s.mid===null?0:1;if(s.mid!==null)mm.style.left=((s.mid+.5)/n*100)+"%";
+        $(".vars",stage).innerHTML=chips([["x",x],["sol",s.sol],["sag",s.sag]].concat(s.mid===null?[]:[["orta",s.mid]]));
+        $(".stack",stage).innerHTML=s.calls.map(function(c,k){
+          var last=k===s.calls.length-1,done=s.res!==null;
+          return '<div class="fr'+(last&&!done?" act":"")+(done?" done":"")+'" style="margin-left:'+k*10+'px"><span class="fc">'+c+'</span>'+(done?'<span class="fv">= '+s.res+'</span>':'')+'<span class="tag">'+(done?"döndü":last?"çalışıyor":"bekliyor")+'</span></div>';
+        }).join("");
+        $(".out",stage).textContent=s.res===null?"(sonuç bekleniyor)":s.res<0?x+" bulunamadi":x+", dizinin "+s.res+". indisinde";
+      }});
+    $$("#bsX .btn").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.x===x)});
+  }
+  $("#bsX").addEventListener("click",function(e){var b=e.target.closest("[data-x]");if(b){x=+b.dataset.x;build()}});
+  build();
+})();
+
+/* Örnek 3: ikilik tabana çevirme */
+(function(){
+  var n=13;
+  function build(){
+    var calls=[],v=n,steps=[],k;
+    while(true){calls.push(v);if(v<=1)break;v=Math.floor(v/2)}
+    var m=calls.length,bin=n.toString(2);
+    function nm(k){return "<code>ikilik("+calls[k]+")</code>"}
+    steps.push({line:12,top:-1,act:-1,printed:0,nf:-1,nb:-1,text:"main <code>ikilik("+n+")</code> çağırır. Fonksiyon <code>void</code> olduğu için sonucu döndürmeyecek, basamakları ekrana kendisi yazacak."});
+    for(k=0;k<m-1;k++)steps.push({line:5,top:k,act:k,printed:0,nf:k,nb:-1,text:nm(k)+" çağrıldı. "+calls[k]+" &gt; 1 olduğu için önce <code>ikilik("+calls[k]+" / 2)</code> yani "+nm(k+1)+" çağrılır. Bu çağrının <code>printf</code> satırı sırasını bekler."});
+    steps.push({line:4,top:m-1,act:m-1,printed:0,nf:m-1,nb:-1,text:nm(m-1)+" çağrıldı. 1 &gt; 1 yanlış olduğu için yeni çağrı yapılmaz: temel durum budur. Buraya kadar ekrana hiçbir şey yazılmadı."});
+    for(k=m-1;k>=0;k--){
+      var t=k===m-1?nm(k)+" kendi basamağını yazar: 1 % 2 = <span class='val'>1</span>. İlk yazılan basamak en içteki çağrıdan gelir; bu, sayının en soldaki basamağıdır."
+        :nm(k+1)+" bitti. "+nm(k)+" kaldığı yerden devam eder ve kendi basamağını yazar: "+calls[k]+" % 2 = <span class='val'>"+(calls[k]%2)+"</span>.";
+      if(k===0)t+=" Bütün çağrılar tamamlandı: "+n+" sayısının ikilik karşılığı <span class='val'>"+bin+"</span>.";
+      steps.push({line:6,top:m-1,act:k,printed:m-k,nf:-1,nb:m-1-k,text:t});
+    }
+    var check=bin.split("").map(function(b,j){return b+"×"+Math.pow(2,m-1-j)}).join(" + ");
+    player($("#exBn"),{ms:1700,
+      code:["#include <stdio.h>","","void ikilik(int n)","{","    if(n > 1)","        ikilik(n / 2);",'    printf("%d", n % 2);',"}","","int main()","{","    int sayi = "+n+";","    ikilik(sayi);","    return 0;","}"],
+      steps:steps,
+      stage:'<div class="stack"></div><div class="bits"></div><div class="out"></div><div class="formula" style="font-size:16px"></div>',
+      update:function(stage,s,anim){
+        var h="";
+        for(var k=0;k<=s.top;k++){
+          var done=s.printed>0&&k>=s.act,act=k===s.act;
+          h+='<div class="fr'+(act?" act":"")+(done?" done":"")+(anim&&k===s.nf?" in":"")+'" style="margin-left:'+k*10+'px"><span class="fc">ikilik('+calls[k]+')</span>'+
+            '<span>'+(k<m-1?calls[k]+' / 2 = '+calls[k+1]:'temel durum')+'</span>'+(done?'<span class="fv">yazdı: '+(calls[k]%2)+'</span>':'')+
+            '<span class="tag">'+(done?"bitti":act?"çalışıyor":"bekliyor")+'</span></div>';
+        }
+        $(".stack",stage).innerHTML=h||'<div class="fr"><span>(henüz çağrı yok)</span></div>';
+        $(".bits",stage).innerHTML=calls.map(function(_,j){
+          var c=calls[m-1-j],on=j<s.printed;
+          return '<div class="bit'+(on?" on":"")+'"><b'+(anim&&j===s.nb?' class="pop"':'')+'>'+(on?c%2:"")+'</b><small>ikilik('+c+')</small></div>';
+        }).join("");
+        $(".out",stage).textContent=s.printed?bin.slice(0,s.printed):"(henüz çıktı yok)";
+        $(".formula",stage).textContent=s.printed===m?"Sağlama: "+check+" = "+n:"Sağlama: son basamak yazılınca görünür";
+      }});
+    $$("#bnN .btn").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.v===n)});
+  }
+  $("#bnN").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(b){n=+b.dataset.v;build()}});
+  build();
+})();
+
+/* ---------- 8. sınav ---------- */
+function quiz(el,qs,onScore){
+  var done=0,right=0;
+  el.innerHTML=qs.map(function(q,qi){
+    return '<div class="card q" data-q="'+qi+'">'+(q.code?'<pre class="code">'+codeHtml(q.code,-1)+'</pre>':'')+
+      '<div class="task">'+q.q+'</div><div class="opts">'+q.o.map(function(o,oi){
+        return '<button class="opt" type="button" data-o="'+oi+'"><span class="mk">'+"ABCD"[oi]+'</span>'+o+'</button>';
+      }).join("")+'</div><div class="why" hidden></div></div>';
+  }).join("");
+  el.onclick=function(e){
+    var b=e.target.closest(".opt");if(!b||b.disabled)return;
+    var card=b.closest(".q"),q=qs[+card.dataset.q],pick=+b.dataset.o;
+    $$(".opt",card).forEach(function(o,oi){
+      o.disabled=true;
+      if(oi===q.c){o.classList.add("right");$(".mk",o).textContent="✓"}
+      else if(oi===pick){o.classList.add("wrong");$(".mk",o).textContent="✗"}
+    });
+    var w=$(".why",card);w.hidden=false;w.innerHTML=(pick===q.c?"<strong>Doğru.</strong> ":"<strong>Doğru yanıt "+"ABCD"[q.c]+".</strong> ")+q.w;
+    done++;if(pick===q.c)right++;
+    onScore(right,done,qs.length);
+  };
+  onScore(0,0,qs.length);
+}
+var QUIZ=[
+ {q:"<code>int d[]={3,2,-1,0,4};</code> dizisini gösteren fonksiyonun başlığı hangisidir?",o:["void goster(int dizi, int boyut)","void goster(int dizi[], int boyut)","void goster(dizi[5])"],c:1,w:"Dizi parametresi <code>int dizi[]</code> biçiminde yazılır; eleman sayısı ayrı bir parametredir."},
+ {q:"Diziyi fonksiyona gönderirken eleman sayısı neden ayrıca gönderilir?",o:["Fonksiyon dizinin kaç elemanlı olduğunu kendisi bilemez","Derleyici iki parametreden az kabul etmez","Dizinin ilk elemanı boyutu tuttuğu için"],c:0,w:"<code>int dizi[]</code> bildirimi boyut bilgisi taşımaz. Döngünün nerede duracağını <code>boyut</code> parametresi belirler."},
+ {q:"<code>minbul</code> fonksiyonunda döngü neden <code>i=1</code>'den başlar?",o:["Dizilerde ilk indis 1 olduğu için","dizi[0] zaten başlangıç değeri olarak enk'ye atandığı için","İlk eleman her zaman en küçük olduğu için"],c:1,w:"<code>enk=dizi[0]</code> ataması yapıldığından ilk elemanı kendisiyle karşılaştırmaya gerek yoktur."},
+ {q:"Kendi kendini çağıran fonksiyona ne denir?",o:["İteratif fonksiyon","Rekürsif (özyinelemeli) fonksiyon","Void fonksiyon"],c:1,w:"Döngüyle yazılanlar iteratif, kendini çağıranlar rekürsif fonksiyondur."},
+ {q:"<code>fakt(4)</code> çağrısı, kendisi dahil toplam kaç <code>fakt</code> çağrısına yol açar?",o:["3","4","24"],c:1,w:"fakt(4), fakt(3), fakt(2), fakt(1): dört çağrı. 24 ise dönen sonuçtur."},
+ {q:"Rekürsif bir fonksiyonda temel durum yazılmazsa ne olur?",o:["Fonksiyon 0 döndürür","Çağrılar hiç bitmez, program sonunda çöker","Derleyici temel durumu kendisi ekler"],c:1,w:"Yinelemeyi durduran tek şey temel durumdur. O olmadan fonksiyon kendini durmadan çağırır."},
+ {code:["int topla(int n)","{","    if (n != 0) return n + topla(n-1);","    else return n;","}"],q:"<code>topla(3)</code> hangi değeri döndürür?",o:["3","6","0"],c:1,w:"3 + topla(2) = 3 + 2 + topla(1) = 3 + 2 + 1 + topla(0) = 3 + 2 + 1 + 0 = 6."},
+ {q:"<code>kuvvet(2, 0)</code> hangi değeri döndürür?",o:["0","1","2"],c:1,w:"b = 0 temel durumdur ve doğrudan 1 döner. Her sayının 0. kuvveti 1'dir."},
+ {q:"<code>EBOB(24, 32)</code> çağrısının yaptığı ilk yinelemeli çağrı hangisidir?",o:["EBOB(32, 24)","EBOB(24, 8)","EBOB(8, 0)"],c:0,w:"y sıfır olmadığı için <code>EBOB(y, x%y)</code> çağrılır: 24 % 32 = 24, yani EBOB(32, 24)."}
+];
+function startQuiz(){quiz($("#quiz"),QUIZ,function(r,d,n){$("#score").textContent="Puan: "+r+" / "+n+(d===n?"  · tamamlandı":"")})}
+$("#quizReset").addEventListener("click",startQuiz);
+startQuiz();
+
+/* ---------- gezinme ve tam ekran ---------- */
+$$(".chips a").forEach(function(a){
+  a.addEventListener("click",function(e){
+    var t=document.getElementById(a.getAttribute("href").slice(1));
+    if(t){e.preventDefault();t.scrollIntoView();try{history.replaceState(null,"",a.getAttribute("href"))}catch(_){}}
+  });
+});
+$("#fs").addEventListener("click",function(){
+  try{
+    if(document.fullscreenElement){document.exitFullscreen()}
+    else{var p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){$("#fs").hidden=true})}
+  }catch(_){ $("#fs").hidden=true }
+});
+})();
+</script>
+</body>
+</html>
