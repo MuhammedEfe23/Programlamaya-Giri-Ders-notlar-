@@ -3,147 +3,424 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Programlamaya Giriş — Ders Notları</title>
+  <title>BİL101 · Programlamaya Giriş Ders Notları</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f8fafc;
-      --card: #ffffff;
+      --bg-mesh: radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+                 radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%);
+      --surface: #ffffff;
+      --surface-hover: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --accent: #2563eb;
       --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 14px 30px -6px rgba(37, 99, 235, 0.15);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-mesh: radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+                 radial-gradient(at 100% 0%, rgba(129, 140, 248, 0.12) 0px, transparent 50%);
+      --surface: #111827;
+      --surface-hover: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
+      --shadow-hover: 0 14px 30px -6px rgba(56, 189, 248, 0.18);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.6;
-      padding: 40px 20px;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .container {
-      max-width: 900px;
+      max-width: 1040px;
       margin: 0 auto;
+      padding: 40px 24px 80px;
     }
 
+    /* Üst Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 48px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Hero Bölümü */
     header {
-      margin-bottom: 32px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 20px;
+      margin-bottom: 36px;
+    }
+
+    .course-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
 
     header h1 {
-      font-size: 1.85rem;
-      margin-bottom: 6px;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
     }
 
     header p {
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 1.05rem;
+      max-width: 600px;
     }
 
+    /* Arama ve Bilgi Alanı */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .count-info {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Kart Izgarası */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px;
+      border-radius: 16px;
+      padding: 24px;
       text-decoration: none;
       color: inherit;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
     }
 
     .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      transform: translateY(-4px);
+      background: var(--surface-hover);
       border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
     }
 
     .badge {
-      display: inline-block;
-      align-self: flex-start;
-      background: #eff6ff;
+      background: var(--accent-soft);
       color: var(--accent);
       font-size: 0.75rem;
       font-weight: 600;
       padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+      border-radius: 8px;
+    }
+
+    .card-num {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .card h2 {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
       margin-bottom: 8px;
+      line-height: 1.35;
     }
 
     .card p {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 22px;
     }
 
-    .card .open-link {
-      font-size: 0.85rem;
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--accent);
+    }
+
+    .arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    footer {
+      margin-top: 64px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <nav class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>BİL101 Ders Materyalleri</span>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Temayı değiştir">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-text">Koyu Tema</span>
+      </button>
+    </nav>
+
     <header>
-      <h1>Programlamaya Giriş — Ders Notları</h1>
-      <p>İncelemek istediğiniz haftanın etkileşimli ders notuna tıklayın.</p>
+      <span class="course-pill">Etkileşimli Ders Arşivi</span>
+      <h1>Programlamaya Giriş</h1>
+      <p>Haftalık etkileşimli ders notlarına, kod izleme araçlarına ve uygulama örneklerine aşağıdan ulaşabilirsiniz.</p>
     </header>
 
+    <div class="controls">
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="search-input" type="text" placeholder="Konu veya anahtar kelime ara..." autocomplete="off">
+      </div>
+      <div id="count-info" class="count-info"></div>
+    </div>
+
     <main id="not-listesi" class="grid"></main>
+
+    <footer>
+      Programlamaya Giriş · Etkileşimli Ders Notları
+    </footer>
   </div>
 
   <script>
     // YENİ NOT EKLEMEK İÇİN: Aşağıdaki listeye yeni bir { ... } bloğu ekleyin.
     const notlar = [
       {
-        etiket: "BİL101",
+        etiket: "BİL101 · Uygulama",
         baslik: "Kodu Adım Adım İzle",
-        aciklama: "Program akışını ve değişken değişimlerini adım adım takip etme aracı.",
+        aciklama: "Program akışını, bellek durumunu ve değişken değişimlerini adım adım takip etme aracı.",
         dosya: "BİL101 · Kodu Adım Adım İzle.html"
       },
       {
-        etiket: "BİL101",
+        etiket: "BİL101 · Konu",
         baslik: "Diziler ve Yineleme Etkileşimli Ders",
-        aciklama: "Diziler (arrays) ve döngü yapıları üzerine etkileşimli ders notu.",
+        aciklama: "Diziler (arrays) ve döngü yapıları üzerine görsel ve etkileşimli ders notu.",
         dosya: "Diziler ve Yineleme Etkileşimli Ders.html"
+      },
+      {
+        etiket: "BİL101 · Konu",
+        baslik: "İşaretçiler 2 – Diziler ve Fonksiyonlar",
+        aciklama: "İşaretçilerin (pointers) diziler ve fonksiyon parametreleriyle birlikte kullanımı.",
+        dosya: "İşaretçiler 2 – Diziler ve Fonksiyonlar.html"
       }
     ];
 
     const liste = document.getElementById("not-listesi");
+    const searchInput = document.getElementById("search-input");
+    const countInfo = document.getElementById("count-info");
 
-    notlar.forEach((not) => {
-      const kart = document.createElement("a");
-      kart.className = "card";
-      kart.href = encodeURI(not.dosya);
-      kart.innerHTML = `
-        <div>
-          <span class="badge">${not.etiket}</span>
-          <h2>${not.baslik}</h2>
-          <p>${not.aciklama}</p>
-        </div>
-        <span class="open-link">Notu Aç &rarr;</span>
-      `;
-      liste.appendChild(kart);
+    function renderNotes(filtre = "") {
+      const aranan = filtre.trim().toLocaleLowerCase("tr");
+      const filtrelenen = notlar.filter(not =>
+        not.baslik.toLocaleLowerCase("tr").includes(aranan) ||
+        not.aciklama.toLocaleLowerCase("tr").includes(aranan) ||
+        not.etiket.toLocaleLowerCase("tr").includes(aranan)
+      );
+
+      countInfo.textContent = `${filtrelenen.length} ders notu listeleniyor`;
+      liste.innerHTML = "";
+
+      if (filtrelenen.length === 0) {
+        liste.innerHTML = `<div class="empty-state">Aramanızla eşleşen bir ders notu bulunamadı.</div>`;
+        return;
+      }
+
+      filtrelenen.forEach((not, index) => {
+        const kart = document.createElement("a");
+        kart.className = "card";
+        kart.href = encodeURI(not.dosya);
+        const sira = String(index + 1).padStart(2, "0");
+
+        kart.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="badge">${not.etiket}</span>
+              <span class="card-num">#${sira}</span>
+            </div>
+            <h2>${not.baslik}</h2>
+            <p>${not.aciklama}</p>
+          </div>
+          <div class="card-footer">
+            <span>Dersi İncele</span>
+            <span class="arrow">&rarr;</span>
+          </div>
+        `;
+        liste.appendChild(kart);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => renderNotes(e.target.value));
+    renderNotes();
+
+    // Koyu / Açık Tema Yönetimi
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeText = document.getElementById("theme-text");
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeText.textContent = "Açık Tema";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeText.textContent = "Koyu Tema";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    setTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      setTheme(current === "dark" ? "light" : "dark");
     });
   </script>
 </body>
 </html>
- 
+
