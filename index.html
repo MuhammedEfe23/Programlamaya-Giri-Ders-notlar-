@@ -64,3 +64,713 @@
     }
 
     .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+    }
+
+    /* Üst Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 44px;
+      padding: 12px 18px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .brand-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .author-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding-right: 12px;
+      border-right: 1px solid var(--border);
+    }
+
+    .author-chip strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    @media (min-width: 640px) {
+      .author-chip { display: inline-flex; }
+    }
+
+    .theme-btn {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Bölümü */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 36px;
+    }
+
+    @media (min-width: 820px) {
+      .hero {
+        grid-template-columns: 1.5fr 1fr;
+      }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+      70% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 580px;
+    }
+
+    /* İlerleme Kartı */
+    .progress-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+
+    .progress-header span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .progress-header strong {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Kontroller: Arama ve Filtreler */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 400px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 44px 12px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.93rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .kbd-hint {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Kartlar */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      animation: fadeUp 0.4s ease backwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card.done {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .done-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .done-btn:hover {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .card.done .done-btn {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .card-link-area {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.16rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+      line-height: 1.35;
+      transition: color 0.15s ease;
+    }
+
+    .card:hover h2 {
+      color: var(--accent);
+    }
+
+    .card p {
+      font-size: 0.91rem;
+      color: var(--muted);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .duration {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .open-cta {
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .open-cta .arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .open-cta .arrow {
+      transform: translateX(4px);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 72px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .signature {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .signature-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="brand">
+        <span class="brand-code">BİL101</span>
+        <span>Ders Notları</span>
+      </div>
+      <div class="topbar-right">
+        <div class="author-chip">
+          Hazırlayan: <strong>Muhammed Efe Deveci</strong>
+        </div>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Temayı değiştir">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-text">Koyu</span>
+        </button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span>Etkileşimli Ders Arşivi</span>
+        </div>
+        <h1>Programlamaya <span class="gradient-text">Giriş</span></h1>
+        <p>Haftalık etkileşimli ders notlarına, adım adım kod izleme araçlarına ve uygulama örneklerine tek yerden ulaşabilirsiniz.</p>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Çalışma İlerlemen</span>
+          <strong id="progress-percent">%0</strong>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="progress-sub" class="progress-sub">0 / 3 ders tamamlandı</div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="search-input" type="text" placeholder="Konu veya anahtar kelime ara..." autocomplete="off">
+        <span class="kbd-hint">/</span>
+      </div>
+      <div id="filter-group" class="filter-group"></div>
+    </div>
+
+    <main id="not-listesi" class="grid"></main>
+
+    <footer>
+      <div class="signature">
+        <span>Muhammed Efe Deveci</span>
+        <span class="signature-tag">Tasarım & İçerik</span>
+      </div>
+      <div>BİL101 Programlamaya Giriş · Etkileşimli Ders Materyalleri</div>
+    </footer>
+  </div>
+
+  <script>
+    // YENİ NOT EKLEMEK İÇİN: Aşağıdaki listeye yeni bir { ... } bloğu ekleyin.
+    const notlar = [
+      {
+        id: "kod-izle",
+        ikon: "⚡",
+        kategori: "Uygulama",
+        sure: "~15 dk",
+        baslik: "Kodu Adım Adım İzle",
+        aciklama: "Program akışını, bellek durumunu ve değişken değişimlerini adım adım takip etme aracı.",
+        dosya: "BİL101 · Kodu Adım Adım İzle.html"
+      },
+      {
+        id: "diziler-yineleme",
+        ikon: "📊",
+        kategori: "Konu",
+        sure: "~20 dk",
+        baslik: "Diziler ve Yineleme Etkileşimli Ders",
+        aciklama: "Diziler (arrays) ve döngü yapıları üzerine görsel ve etkileşimli ders notu.",
+        dosya: "Diziler ve Yineleme Etkileşimli Ders.html"
+      },
+      {
+        id: "isaretciler-2",
+        ikon: "🎯",
+        kategori: "Konu",
+        sure: "~25 dk",
+        baslik: "İşaretçiler 2 – Diziler ve Fonksiyonlar",
+        aciklama: "İşaretçilerin (pointers) diziler ve fonksiyon parametreleriyle birlikte kullanımı.",
+        dosya: "İşaretçiler 2 – Diziler ve Fonksiyonlar.html"
+      }
+    ];
+
+    const liste = document.getElementById("not-listesi");
+    const searchInput = document.getElementById("search-input");
+    const filterGroup = document.getElementById("filter-group");
+    const progressPercent = document.getElementById("progress-percent");
+    const progressFill = document.getElementById("progress-fill");
+    const progressSub = document.getElementById("progress-sub");
+
+    let aktifKategori = "Tümü";
+    let tamamlananlar = JSON.parse(localStorage.getItem("bil101_done") || "[]");
+
+    // Kategori filtre butonlarını otomatik oluştur
+    const kategoriler = ["Tümü", ...new Set(notlar.map(n => n.kategori))];
+    kategoriler.forEach(kat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-btn" + (kat === "Tümü" ? " active" : "");
+      btn.textContent = kat;
+      btn.addEventListener("click", () => {
+        aktifKategori = kat;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderNotes();
+      });
+      filterGroup.appendChild(btn);
+    });
+
+    function updateProgress() {
+      const toplam = notlar.length;
+      const biten = notlar.filter(n => tamamlananlar.includes(n.id)).length;
+      const yuzde = toplam ? Math.round((biten / toplam) * 100) : 0;
+      progressPercent.textContent = `%${yuzde}`;
+      progressFill.style.width = `${yuzde}%`;
+      progressSub.textContent = `${biten} / ${toplam} ders tamamlandı`;
+    }
+
+    function toggleDone(id) {
+      if (tamamlananlar.includes(id)) {
+        tamamlananlar = tamamlananlar.filter(x => x !== id);
+      } else {
+        tamamlananlar.push(id);
+      }
+      localStorage.setItem("bil101_done", JSON.stringify(tamamlananlar));
+      updateProgress();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const aranan = searchInput.value.trim().toLocaleLowerCase("tr");
+      const filtrelenen = notlar.filter(not => {
+        const kategoriUyumu = aktifKategori === "Tümü" || not.kategori === aktifKategori;
+        const aramaUyumu =
+          not.baslik.toLocaleLowerCase("tr").includes(aranan) ||
+          not.aciklama.toLocaleLowerCase("tr").includes(aranan) ||
+          not.kategori.toLocaleLowerCase("tr").includes(aranan);
+        return kategoriUyumu && aramaUyumu;
+      });
+
+      liste.innerHTML = "";
+
+      if (filtrelenen.length === 0) {
+        liste.innerHTML = `<div class="empty-state">Aramanızla eşleşen bir ders notu bulunamadı.</div>`;
+        return;
+      }
+
+      filtrelenen.forEach((not, index) => {
+        const isDone = tamamlananlar.includes(not.id);
+        const kart = document.createElement("article");
+        kart.className = "card" + (isDone ? " done" : "");
+        kart.style.animationDelay = `${index * 0.06}s`;
+
+        const url = encodeURI(not.dosya);
+        kart.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-meta-left">
+                <div class="card-icon">${not.ikon}</div>
+                <span class="badge">${not.kategori}</span>
+              </div>
+              <button class="done-btn" type="button" data-id="${not.id}">
+                ${isDone ? "✓ Tamamlandı" : "Tamamla"}
+              </button>
+            </div>
+            <a class="card-link-area" href="${url}">
+              <h2>${not.baslik}</h2>
+              <p>${not.aciklama}</p>
+            </a>
+          </div>
+          <div class="card-footer">
+            <span class="duration">⏱ ${not.sure}</span>
+            <a class="open-cta" href="${url}">
+              <span>Dersi Aç</span>
+              <span class="arrow">&rarr;</span>
+            </a>
+          </div>
+        `;
+
+        kart.querySelector(".done-btn").addEventListener("click", () => toggleDone(not.id));
+        liste.appendChild(kart);
+      });
+    }
+
+    searchInput.addEventListener("input", renderNotes);
+
+    // Klavyeden "/" tuşuna basınca arama çubuğuna odaklan
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    updateProgress();
+    renderNotes();
+
+    // Koyu / Açık Tema Yönetimi
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeText = document.getElementById("theme-text");
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
+      themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+      themeText.textContent = theme === "dark" ? "Açık" : "Koyu";
+    }
+
+    const savedTheme = localStorage.getItem("theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    setTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      setTheme(current === "dark" ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>
