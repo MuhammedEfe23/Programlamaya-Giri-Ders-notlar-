@@ -3,21 +3,147 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ders Notları</title>
+  <title>Programlamaya Giriş — Ders Notları</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
-    h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; }
-    ul { list-style: none; padding: 0; }
-    li { margin: 12px 0; }
-    a { text-decoration: none; color: #0366d6; font-size: 18px; }
-    a:hover { text-decoration: underline; }
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: #eff6ff;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .card .open-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
-  <h1>Ders Notları</h1>
-  <ul>
-    <li><a href="BİL101 · Kodu Adım Adım İzle.html">BİL101 · Kodu Adım Adım İzle</a></li>
-    <li><a href="Diziler ve Yineleme Etkileşimli Ders.html">Diziler ve Yineleme Etkileşimli Ders</a></li>
-  </ul>
+  <div class="container">
+    <header>
+      <h1>Programlamaya Giriş — Ders Notları</h1>
+      <p>İncelemek istediğiniz haftanın etkileşimli ders notuna tıklayın.</p>
+    </header>
+
+    <main id="not-listesi" class="grid"></main>
+  </div>
+
+  <script>
+    // YENİ NOT EKLEMEK İÇİN: Aşağıdaki listeye yeni bir { ... } bloğu ekleyin.
+    const notlar = [
+      {
+        etiket: "BİL101",
+        baslik: "Kodu Adım Adım İzle",
+        aciklama: "Program akışını ve değişken değişimlerini adım adım takip etme aracı.",
+        dosya: "BİL101 · Kodu Adım Adım İzle.html"
+      },
+      {
+        etiket: "BİL101",
+        baslik: "Diziler ve Yineleme Etkileşimli Ders",
+        aciklama: "Diziler (arrays) ve döngü yapıları üzerine etkileşimli ders notu.",
+        dosya: "Diziler ve Yineleme Etkileşimli Ders.html"
+      }
+    ];
+
+    const liste = document.getElementById("not-listesi");
+
+    notlar.forEach((not) => {
+      const kart = document.createElement("a");
+      kart.className = "card";
+      kart.href = encodeURI(not.dosya);
+      kart.innerHTML = `
+        <div>
+          <span class="badge">${not.etiket}</span>
+          <h2>${not.baslik}</h2>
+          <p>${not.aciklama}</p>
+        </div>
+        <span class="open-link">Notu Aç &rarr;</span>
+      `;
+      liste.appendChild(kart);
+    });
+  </script>
 </body>
 </html>
+ 
