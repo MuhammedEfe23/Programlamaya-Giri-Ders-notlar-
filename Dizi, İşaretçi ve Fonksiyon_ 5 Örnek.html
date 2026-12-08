@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dizi, İşaretçi ve Fonksiyon: 5 Örnek</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#1c1b19;--card:#fff;--mut:#6b675f;--ac:#c2410c;--ac2:#0f766e;--bd:#e3ded3;--code:#f0ece3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15140f;--fg:#efece4;--card:#201f19;--mut:#a39e92;--ac:#fb923c;--ac2:#2dd4bf;--bd:#37352c;--code:#2a2820}}
+:root[data-theme="dark"]{--bg:#15140f;--fg:#efece4;--card:#201f19;--mut:#a39e92;--ac:#fb923c;--ac2:#2dd4bf;--bd:#37352c;--code:#2a2820}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:1020px;margin:auto;padding:0 20px 70px}
+h1{font:800 clamp(30px,5.5vw,52px)/1.1 Georgia,serif;margin:.25em 0}
+h1 span,h2 span{color:var(--ac)}
+h2{font:700 26px Georgia,serif;margin:0 0 4px}
+.hero{padding:50px 0 10px;text-align:center}
+.hero small{color:var(--ac);font-weight:700;letter-spacing:.15em}
+.lead{color:var(--mut);max-width:700px;margin:6px auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin:16px 0}
+code,pre{font-family:ui-monospace,Consolas,monospace;background:var(--code);border-radius:6px}
+code{padding:1px 6px;font-size:.92em}
+pre{margin:0;padding:12px 6px;overflow-x:auto;font-size:14.5px;line-height:1.55}
+.ln{display:block;min-height:1.55em;padding:0 10px;border-left:4px solid transparent;white-space:pre;transition:.25s}
+.ln.hl{background:color-mix(in srgb,var(--ac) 16%,transparent);border-color:var(--ac)}
+button.b{font:600 14px system-ui;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:9px 14px;cursor:pointer;transition:.15s}
+button.b:hover{border-color:var(--ac);transform:translateY(-2px)}
+button.b.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.b.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac2) 28%,transparent);border-color:var(--ac2)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:22px 0 4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.grid .card{margin:0}
+#cells{display:grid;gap:8px;justify-content:center;padding:14px 0 36px}
+.c{height:104px;border:2px solid var(--bd);border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font:700 22px ui-monospace,monospace}
+.c i{font:600 12px system-ui;color:var(--mut);font-style:normal;position:absolute;top:6px}
+.c em{font:11px ui-monospace,monospace;color:var(--mut);font-style:normal;position:absolute;bottom:6px}
+.c b{position:absolute;bottom:-28px;font:700 13px ui-monospace,monospace;color:var(--ac);white-space:nowrap}
+.c.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,var(--card));animation:pop .55s;transform:translateY(-6px)}
+.c.alt{border-color:var(--ac2);background:color-mix(in srgb,var(--ac2) 15%,var(--card))}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:translateY(-10px) scale(1.07)}100%{transform:translateY(-6px)}}
+#vars{min-height:30px;font:15px ui-monospace,monospace;color:var(--ac2);text-align:center}
+.log{border-left:4px solid var(--ac2);min-height:76px;margin-top:14px}
+.le{margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd);color:var(--mut);font-size:15px}
+.out{background:#0c0c0c;color:#d4d4d4;border-radius:10px;padding:10px 14px;font:15px ui-monospace,monospace;margin-top:12px;white-space:pre-wrap}
+.out::before{content:"Çıktı: ";color:#6b7280}
+ul{margin:6px 0;padding-left:20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div style="text-align:right;padding-top:12px"><button class="b" id="th">◐ Tema</button></div>
+<div class="hero"><small>DİZİ · İŞARETÇİ · FONKSİYON</small><h1>5 örnekle <span>adım adım</span></h1>
+<p class="lead">Bir örnek seç, <b>İleri</b> ile ilerle (ya da <b>Otomatik</b>). Her adımda çalışan satır vurgulanır; altında hem o adımda ne olduğu hem de satırın genel görevi yazar.</p></div>
+<div class="tabs" id="tabs"></div>
+<div class="card" id="intro"></div>
+<div class="grid"><div class="card"><pre id="code"></pre></div>
+<div class="card"><div id="cells"></div><div id="vars"></div></div></div>
+<div class="row" style="justify-content:center"><button class="b" onclick="go(-1)">← Geri</button><button class="b p" onclick="go(1)">İleri →</button><button class="b" id="pl" onclick="play()">▶ Otomatik</button><button class="b" onclick="rs()">Sıfırla</button><span id="cnt" style="color:var(--mut)"></span></div>
+<div class="card log" id="log"></div>
+<div class="out" id="out"></div>
+<div class="card" id="sum"></div>
+<div class="card"><b>Genel hatırlatmalar</b><ul>
+<li>Dizi adı, ilk elemanın adresidir; fonksiyona dizi verince <b>kopya değil adres</b> gider.</li>
+<li><code>*(p+i)</code> ile <code>p[i]</code> aynıdır. <code>p+i</code> adres, <code>*(p+i)</code> o adresteki değerdir.</li>
+<li>İşaretçiyi artırmak, veri tipinin boyutu kadar ilerletir (<code>char</code> 1, <code>int</code> 4 byte).</li>
+<li>Fonksiyon birden çok sonuç verecekse sonuç değişkeninin adresini (<code>&amp;</code>) parametre olarak gönder.</li></ul></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let SZ=4;const hex=i=>(0x62FE00+SZ*i).toString(16).toUpperCase();
+$("th").onclick=()=>{const d=document.documentElement;d.dataset.theme=getComputedStyle(d).getPropertyValue("--bg").trim()==="#15140f"?"light":"dark"};
+function mk(a,cols){const S=[];S.P=(l,log,cls,ptr,vars,out)=>S.push({l,log,arr:[...a()],cls:cls||{},ptr:ptr||{},vars:vars||"",out:out||"",cols});return S}
+const all=(a,c)=>Object.fromEntries(a.map((_,i)=>[i,c]));
+const X=[
+{t:"1 · Çiftleri ayır",nm:"d",
+ intro:"<h2>Örnek 1: Dizideki <span>çift sayıları</span> başka diziye ayırma</h2><p>Fonksiyon, hedef dizinin adresini alıp onu doldurur. Kaç çift sayı bulduğunu ise <code>return</code> ile söyler. Yani biri adresle, biri dönüş değeriyle iki çıktı verir.</p>",
+ code:[`int ciftleriAyir(int *d, int n, int *c){`,`  int say = 0;`,`  for(int i=0; i<n; i++)`,`    if(d[i] % 2 == 0)`,`      c[say++] = d[i];`,`  return say;`,`}`,`int main(){ int d[6]={7,4,9,2,6,5}, c[6];`,`  int adet = ciftleriAyir(d, 6, c); }`],
+ full:[`#include <stdio.h>`,``,`int ciftleriAyir(int *d, int n, int *c){`,`  int say = 0;`,`  for(int i=0; i<n; i++)`,`    if(d[i] % 2 == 0)`,`      c[say++] = d[i];`,`  return say;`,`}`,``,`int main(){`,`  int d[6] = {7,4,9,2,6,5}, c[6];`,`  int adet = ciftleriAyir(d, 6, c);`,`  printf("%d cift sayi:", adet);`,`  for(int i=0; i<adet; i++)`,`    printf(" %d", c[i]);`,`  return 0;`,`}`],m:7,mc:12,le:["d, eleman sayısı ve hedef dizi c’nin adresi gelir.","say: bulunan çift sayısı ve c’deki sıradaki boş yer.","Tüm elemanları gez.","2’ye bölümden kalan 0 ise sayı çifttir.","Çifti c’ye yaz, sonra say’ı 1 artır (c[say++]).","Kaç çift bulunduğunu geri ver.","","d dizisi ve henüz boş c dizisi.","c main’de dolar; adet çift sayıdır."],
+ sum:"<b>Ne öğrendik?</b> Hedef dizi adres olarak gittiği için fonksiyon onu main’de doldurabildi. <code>c[say++]</code> hem yazma yerini hem sayacı yönetir.",
+ gen(){const a=[7,4,9,2,6,5],c=[],S=mk(()=>a),v=()=>`say = ${c.length}, c = [${c.join(", ")}]`;
+ S.P(8,"<code>ciftleriAyir(d, 6, c)</code> çağrıldı. d’nin ve boş c’nin adresleri gider. Fonksiyon c’yi doldurur.",{},{},v());
+ a.forEach((x,i)=>{const e=x%2===0;S.P(3,`i = ${i}: d[${i}] = ${x}, ${x} % 2 = ${x%2} → ${e?"<b>çift</b>":"tek, atlanır"}.`,{[i]:e?"alt":"on"},{i},v());if(e){c.push(x);S.P(4,`${x} değeri c[${c.length-1}]’e yazılır, say ${c.length} olur.`,{[i]:"alt"},{i},v())}});
+ S.P(5,`Döngü bitti: <code>return say</code> → <b>${c.length}</b>. Çiftler c’de: [${c.join(", ")}].`,{1:"alt",3:"alt",4:"alt"},{},v(),`${c.length} cift sayi: ${c.join(" ")}`);return S}},
+{t:"2 · Sıralama",nm:"d",
+ intro:"<h2>Örnek 2: <span>Kabarcık sıralama</span> ve takas fonksiyonu</h2><p>Komşu iki elemanı karşılaştırır, sıra yanlışsa <code>takas</code> fonksiyonuna <b>adreslerini</b> göndeririz. Her turda en büyük eleman sona “yüzer”.</p>",
+ code:[`void takas(int *a, int *b){`,`  int t = *a; *a = *b; *b = t;`,`}`,`void sirala(int *d, int n){`,`  for(int i=0; i<n-1; i++)`,`    for(int j=0; j<n-1-i; j++)`,`      if(d[j] > d[j+1])`,`        takas(&d[j], &d[j+1]);`,`}`],
+ full:[`#include <stdio.h>`,``,`void takas(int *a, int *b){`,`  int t = *a; *a = *b; *b = t;`,`}`,`void sirala(int *d, int n){`,`  for(int i=0; i<n-1; i++)`,`    for(int j=0; j<n-1-i; j++)`,`      if(d[j] > d[j+1])`,`        takas(&d[j], &d[j+1]);`,`}`,``,`int main(){`,`  int d[5] = {5,2,4,1,3};`,`  sirala(d, 5);`,`  for(int i=0; i<5; i++)`,`    printf("%d ", d[i]);`,`  return 0;`,`}`],m:9,mc:14,le:["a ve b, iki elemanın ADRESLERİdir.","Üç adımda yer değiştirme: yedekle, üzerine yaz, yedeği koy.","","Dizi adresi ve eleman sayısı gelir.","Her tur en büyük elemanı sona taşır.","Henüz sıralanmamış komşu çiftleri gez.","Soldaki sağdakinden büyükse sıra yanlıştır.","Komşuların adreslerini takas’a gönder.","","Dizi adresi gönderilir; sıralama dizinin kendisi üzerinde yapılır."],
+ sum:"<b>Ne öğrendik?</b> <code>takas(&d[j], &d[j+1])</code> ile fonksiyon, dizinin kendi elemanlarını değiştirdi. Diziler ve işaretçiler birlikte çok işe yarar.",
+ gen(){const a=[5,2,4,1,3],n=5,S=mk(()=>a);let done={};
+ S.P(9,"<code>sirala(d, 5)</code>: dizinin adresi gönderilir, sıralama yerinde yapılır.",{},{});
+ for(let i=0;i<n-1;i++){for(let j=0;j<n-1-i;j++){const sw=a[j]>a[j+1];S.P(6,`Tur ${i+1}: d[${j}] = ${a[j]} ile d[${j+1}] = ${a[j+1]} karşılaştırılır → ${sw?"soldaki büyük, <b>takas</b>":"sıra doğru, dokunma"}.`,{...done,[j]:"on",[j+1]:"on"},{a:j,b:j+1});
+ if(sw){const t=a[j];a[j]=a[j+1];a[j+1]=t;S.P(1,`takas içinde: <code>*a</code> ve <code>*b</code> yer değiştirdi → d[${j}] = ${a[j]}, d[${j+1}] = ${a[j+1]}.`,{...done,[j]:"on",[j+1]:"on"},{a:j,b:j+1})}}
+ done[n-1-i]="alt";S.P(5,`Tur ${i+1} bitti: ${a[n-1-i]} yerine oturdu (turkuaz).`,{...done},{})}
+ S.P(8,"Dizi sıralandı.",all(a,"alt"),{},"","1 2 3 4 5");return S}},
+{t:"3 · Yazı uzunluğu",nm:"s",
+ intro:"<h2>Örnek 3: Karakter dizisinde <span>uzunluk bulma</span></h2><p>Yazılar (string) <code>char</code> dizileridir ve sonlarında gizli bir <code>'\\0'</code> (NUL) karakteri bulunur. İşaretçi, bu karaktere gelene kadar ilerler. <code>char</code> 1 byte olduğundan adresler 1’er artar.</p>",sz:1,
+ code:[`int uzunluk(char *s){`,`  char *p = s;`,`  while(*p != '\\0')`,`    p++;`,`  return p - s;`,`}`,`int main(){ char ad[] = "MERHABA";`,`  int n = uzunluk(ad); }`],
+ full:[`#include <stdio.h>`,``,`int uzunluk(char *s){`,`  char *p = s;`,`  while(*p != '\0')`,`    p++;`,`  return p - s;`,`}`,``,`int main(){`,`  char ad[] = "MERHABA";`,`  int n = uzunluk(ad);`,`  printf("uzunluk = %d", n);`,`  return 0;`,`}`],m:6,mc:11,le:["s, yazının ilk karakterinin adresidir.","p de başı gösterir; s yerinde kalır.","'\\0' dizinin bittiğini gösterir.","Sonraki karaktere geç.","İki adresin farkı, aradaki karakter sayısıdır.","","Yazı dizisi; sonuna otomatik \\0 eklenir.","Uzunluk hesaplanır."],
+ sum:"<b>Ne öğrendik?</b> Yazı uzunluğu, işaretçinin sonlandırıcıya kadar yürümesiyle bulunur. <code>p - s</code> işaretçi çıkarmasıdır ve eleman sayısını verir.",
+ gen(){const a=["M","E","R","H","A","B","A","\\0"],S=mk(()=>a);
+ S.P(7,"<code>uzunluk(ad)</code> çağrıldı. Yazının başlangıç adresi <b>s</b>’ye gelir. Dizinin sonunda gizli <code>\\0</code> vardır.",{},{s:0});
+ S.P(1,"<code>p</code> de başı gösterir.",{0:"on"},{"s,p":0});
+ for(let i=0;i<7;i++){S.P(3,`<code>*p</code> = '${a[i]}' ≠ '\\0' → devam. <code>p++</code> ile p bir karakter ilerler.`,{[i]:"on"},{s:0,p:i},`p - s = ${i}`)}
+ S.P(2,"<code>*p</code> = '\\0' oldu → döngü biter.",{7:"on"},{s:0,p:7},"p - s = 7");
+ S.P(4,"<code>return p - s</code> → 7 − 0 = <b>7</b> karakter.",all(a.slice(0,7),"alt"),{s:0,p:7},"p - s = 7","uzunluk = 7");return S}},
+{t:"4 · *p++ toplama",nm:"d",
+ intro:"<h2>Örnek 4: <span>*p++</span> ile dizi toplamı</h2><p>C’de çok kullanılan bir kalıp: <code>*p++</code> önce p’nin gösterdiği değeri alır, <b>sonra</b> p’yi bir sonraki elemana ilerletir. <code>while(n--)</code> ise n kez döner.</p>",
+ code:[`int topla(int *p, int n){`,`  int t = 0;`,`  while(n--)`,`    t += *p++;`,`  return t;`,`}`,`int main(){ int d[4]={3,8,2,5};`,`  int s = topla(d, 4); }`],
+ full:[`#include <stdio.h>`,``,`int topla(int *p, int n){`,`  int t = 0;`,`  while(n--)`,`    t += *p++;`,`  return t;`,`}`,``,`int main(){`,`  int d[4] = {3,8,2,5};`,`  int s = topla(d, 4);`,`  printf("s = %d", s);`,`  return 0;`,`}`],m:6,mc:11,le:["p dizinin başını, n eleman sayısını tutar.","Toplam sıfırdan başlar.","n sıfır olana kadar çalışır; her kontrolde n bir azalır.","*p++: önce p’nin gösterdiği değeri al, sonra p’yi sonraki elemana ilerlet.","Toplamı geri ver.","","d dizisi.","Dizi adresi ve eleman sayısı gönderilir."],
+ sum:"<b>Ne öğrendik?</b> İşaretçi kendisi ilerlediği için ayrıca sayaç gerekmedi. Dikkat: <code>p</code> fonksiyonun kopyasıdır, main’deki <code>d</code> değişmez.",
+ gen(){const a=[3,8,2,5],S=mk(()=>a);let t=0,n=4;
+ S.P(7,"<code>topla(d, 4)</code> çağrıldı: dizi adresi p’ye, 4 de n’ye gelir.",{},{p:0},"n = 4");
+ S.P(1,"Toplam sıfırlanır.",{},{p:0},"t = 0, n = 4");
+ for(let i=0;i<4;i++){t+=a[i];S.P(3,`n = ${n} → doğru, n ${n-1} olur. <code>*p</code> = ${a[i]} toplama eklenir (t = ${t}), sonra p ilerler.`,{[i]:"on"},{p:i},`t = ${t}, n = ${n-1}`);n--}
+ S.P(2,"n = 0 → koşul yanlış, döngü biter.",all(a,"alt"),{p:4},`t = ${t}, n = 0 (p dizi sonunu geçti)`);
+ S.P(4,`<code>return t</code> → <b>${t}</b>.`,all(a,"alt"),{},`t = ${t}`,`s = ${t}`);return S}},
+{t:"5 · Köşegen",nm:"m",
+ intro:"<h2>Örnek 5: Matrisin <span>köşegen toplamı</span></h2><p>4×4 matris bellekte 16 ardışık hücredir. Köşegen elemanları arasında her seferinde <b>n+1 = 5 hücre</b> ilerlenir. Elemana <code>*(m + i*n + i)</code> ile ulaşılır.</p>",
+ code:[`int kosegen(int *m, int n){`,`  int top = 0;`,`  for(int i=0; i<n; i++)`,`    top += *(m + i*n + i);`,`  return top;`,`}`,`int main(){ int m[4][4] = {...};`,`  int k = kosegen(&m[0][0], 4); }`],
+ full:[`#include <stdio.h>`,``,`int kosegen(int *m, int n){`,`  int top = 0;`,`  for(int i=0; i<n; i++)`,`    top += *(m + i*n + i);`,`  return top;`,`}`,``,`int main(){`,`  int m[4][4] = {{2,0,1,5},{3,7,4,0},{6,1,9,2},{8,3,0,4}};`,`  int k = kosegen(&m[0][0], 4);`,`  printf("Kosegen toplami = %d", k);`,`  return 0;`,`}`],m:6,mc:11,le:["Matrisin ilk adresi ve kenar uzunluğu n gelir.","top, köşegen toplamıdır.","i = 0, 1, 2, 3 için tekrarla.","m + i*n + i: i. satır, i. sütun; her adım n+1 hücre ilerler.","Toplamı geri ver.","","4×4 matris, satır satır düz bellekte durur.","İlk adres ve n = 4 gönderilir."],
+ sum:"<b>Ne öğrendik?</b> İki boyutlu dizi, tek boyutlu bir blok gibi gezilebilir. Satır ve sütun numarası tek bir kaydırmaya (<code>i*n + j</code>) dönüşür.",
+ gen(){const a=[2,0,1,5,3,7,4,0,6,1,9,2,8,3,0,4],S=mk(()=>a,4);let t=0;const cl={};
+ S.P(7,"<code>kosegen(&m[0][0], 4)</code>: matrisin ilk adresi m’ye gelir.",{},{m:0},"n = 4");
+ for(let i=0;i<4;i++){const f=i*5;t+=a[f];S.P(3,`i = ${i}: <code>*(m + ${i}*4 + ${i})</code> = <code>*(m+${f})</code> = ${a[f]} → top = <b>${t}</b>.`,{...cl,[f]:"on"},{"m+i*n+i":f},`top = ${t}`);cl[f]="alt"}
+ S.P(4,`<code>return top</code> → <b>${t}</b>.`,{...cl},{},`top = ${t}`,`Kosegen toplami = ${t}`);return S}}];
+let cur=0,k=0,S=[],tm=0;
+function stop(){if(tm){clearInterval(tm);tm=0;$("pl").textContent="▶ Otomatik"}}
+function load(i){stop();cur=i;const x=X[i];SZ=x.sz||4;$("tabs").innerHTML=X.map((e,j)=>`<button class="b ${j==i?"p sel":""}" onclick="load(${j})">${e.t}</button>`).join("");$("intro").innerHTML=x.intro;$("sum").innerHTML=x.sum;rs()}
+function rs(){stop();S=X[cur].gen();k=0;draw()}
+function go(d){k=Math.max(0,Math.min(S.length-1,k+d));draw()}
+function play(){if(tm){stop();return}if(k>=S.length-1)k=0;draw();$("pl").textContent="■ Dur";tm=setInterval(()=>{if(k>=S.length-1){stop();return}k++;draw()},1400)}
+const mp=l=>{const x=X[cur];return l>=(x.m||99)?x.mc:l+2};function draw(){const x=X[cur],s=S[k],pm={};Object.entries(s.ptr).forEach(([n,i])=>(pm[i]=pm[i]||[]).push(n));
+$("code").innerHTML=x.full.map((l,i)=>`<span class="ln${i===mp(s.l)?" hl":""}">${l.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</span>`).join("");
+$("cells").style.gridTemplateColumns=`repeat(${s.cols||s.arr.length},${s.arr.length>7&&!s.cols?64:84}px)`;
+$("cells").innerHTML=s.arr.map((v,i)=>`<div class="c ${s.cls[i]||""}"><i>${x.nm}[${i}]</i>${v}<em>${hex(i)}</em><b>${(pm[i]||[]).join(", ")}</b></div>`).join("");
+$("vars").textContent=s.vars;const le=x.le[s.l];$("log").innerHTML=s.log+(le?`<div class="le">📖 <b>Bu satır ne yapar?</b> ${le}</div>`:"");$("out").textContent=s.out||"…";$("cnt").textContent=`${k+1} / ${S.length}`}
+load(0);
+</script>
+</body>
+</html>
